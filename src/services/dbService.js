@@ -3,6 +3,7 @@ import { DEFAULT_FIREBASE_CONFIG } from './firebaseConfig';
 
 const LOCAL_STORAGE_RECIPES_KEY = 'plancha_master_all_recipes_db';
 const LOCAL_STORAGE_FIREBASE_CONFIG_KEY = 'plancha_master_firebase_config';
+const CATALOG_INGREDIENTS_VERSION = '2026-atomic-v2';
 
 let firebaseApp = null;
 let firestoreDb = null;
@@ -93,13 +94,17 @@ function mergeRecipeLists(primaryList = [], fallbackList = RECIPES_DATA) {
           mergedTags = mergedTags.filter(t => t !== 'Nouveauté Semaine');
         }
 
+        const hasAtomicIngredients = cloudRecipe.catalogIngredientsVersion === CATALOG_INGREDIENTS_VERSION;
         const mergedRecipe = {
           ...codeRecipe, // Prends tous les ingrédients complets (féculent + légume), étapes, macros et calories
           ...cloudRecipe, // Garde les données utilisateur
           image: cloudRecipe.image || codeRecipe.image, // Conserve à 100% l'image personnalisée de la BD Cloud !
           macros: codeRecipe.macros || cloudRecipe.macros, // Macros à jour avec les accompagnements
           calories: codeRecipe.calories || cloudRecipe.calories, // Calories à jour du repas complet
-          ingredients: (Array.isArray(cloudRecipe.ingredients) && cloudRecipe.ingredients.length > 0) ? cloudRecipe.ingredients : codeRecipe.ingredients,
+          ingredients: (hasAtomicIngredients && Array.isArray(cloudRecipe.ingredients) && cloudRecipe.ingredients.length > 0)
+            ? cloudRecipe.ingredients
+            : codeRecipe.ingredients,
+          catalogIngredientsVersion: CATALOG_INGREDIENTS_VERSION,
           steps: (Array.isArray(cloudRecipe.steps) && cloudRecipe.steps.length > 0) ? cloudRecipe.steps : codeRecipe.steps,
           title: cloudRecipe.title || codeRecipe.title,
           subtitle: cloudRecipe.subtitle || codeRecipe.subtitle,
@@ -184,6 +189,30 @@ export async function loadRecipesFromDb() {
 
       const merged = mergeRecipeLists(cloudRecipes, RECIPES_DATA);
       localStorage.setItem(LOCAL_STORAGE_RECIPES_KEY, JSON.stringify(merged));
+
+      // Migrer silencieusement dans Firestore les recettes officielles dont les ingrédients n'ont pas encore été individualisés
+      const outdatedCloudIds = new Set(
+        cloudRecipes
+          .filter((cr) => cr.catalogIngredientsVersion !== CATALOG_INGREDIENTS_VERSION)
+          .map((cr) => cr.id)
+      );
+      if (outdatedCloudIds.size > 0) {
+        import('firebase/firestore').then(({ doc, setDoc }) => {
+          RECIPES_DATA.forEach((codeRec) => {
+            if (outdatedCloudIds.has(codeRec.id)) {
+              setDoc(
+                doc(db, 'recipes', codeRec.id),
+                {
+                  ingredients: codeRec.ingredients,
+                  catalogIngredientsVersion: CATALOG_INGREDIENTS_VERSION
+                },
+                { merge: true }
+              ).catch(() => {});
+            }
+          });
+        }).catch(() => {});
+      }
+
       return { recipes: merged, isCloud: true, cloudError: null };
     } catch (err) {
       console.warn('Erreur Firestore (règles de sécurité ou réseau) :', err);
@@ -220,6 +249,7 @@ export async function saveRecipeToDb(recipeData) {
   const fullRecipe = {
     ...recipeData,
     id: recipeId,
+    catalogIngredientsVersion: CATALOG_INGREDIENTS_VERSION,
     updatedAt: new Date().toISOString()
   };
 
