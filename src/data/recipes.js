@@ -338,13 +338,8 @@ export const RECIPES_DATA = [
         "unit": "unité (600g)",
         "department": "fruits_legumes"
       },
-      {
-        "id": "ing-chou-rape",
-        "name": "Mélange de chou et carottes pour salade de chou",
-        "quantity": 250,
-        "unit": "g",
-        "department": "fruits_legumes"
-      },
+      { id: 'ing-chou-rape', name: 'Chou râpé', quantity: 180, unit: 'g', department: 'fruits_legumes' },
+      { id: 'ing-carottes-rapees', name: 'Carottes râpées', quantity: 70, unit: 'g', department: 'fruits_legumes' },
       {
         "id": "ing-pains-burger",
         "name": "Pains briochés à burger",
@@ -380,13 +375,8 @@ export const RECIPES_DATA = [
         "unit": "unité",
         "department": "fruits_legumes"
       },
-      {
-        "id": "ing-paprika-fume",
-        "name": "Paprika fumé & herbes à frites",
-        "quantity": 10,
-        "unit": "g",
-        "department": "non_perissable"
-      },
+      { id: 'ing-paprika-fume', name: 'Paprika fumé', quantity: 5, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-herbes-frites', name: 'Herbes de Provence (pour frites)', quantity: 5, unit: 'g', department: 'non_perissable' },
       {
         "id": "ing-huile-vegetale",
         "name": "Huile végétale pour cuisson",
@@ -627,13 +617,8 @@ export const RECIPES_DATA = [
         "unit": "unité",
         "department": "non_perissable"
       },
-      {
-        "id": "ing-chou-rape",
-        "name": "Chou rouge et carottes râpées",
-        "quantity": 250,
-        "unit": "g",
-        "department": "fruits_legumes"
-      },
+      { id: 'ing-chou-rape', name: 'Chou râpé', quantity: 180, unit: 'g', department: 'fruits_legumes' },
+      { id: 'ing-carottes-rapees', name: 'Carottes râpées', quantity: 70, unit: 'g', department: 'fruits_legumes' },
       {
         "id": "ing-avocats-murs",
         "name": "Avocats mûrs en tranches",
@@ -830,13 +815,7 @@ export const RECIPES_DATA = [
         "unit": "unité",
         "department": "fruits_legumes"
       },
-      {
-        "id": "ing-paprika-fume",
-        "name": "Paprika fumé espagnol",
-        "quantity": 10,
-        "unit": "g",
-        "department": "non_perissable"
-      },
+      { id: 'ing-paprika-fume', name: 'Paprika fumé espagnol', quantity: 10, unit: 'g', department: 'non_perissable' },
       {
         "id": "ing-huile-olive",
         "name": "Huile d'olive extra-vierge",
@@ -1120,13 +1099,9 @@ export const RECIPES_DATA = [
         "unit": "unité",
         "department": "fruits_legumes"
       },
-      {
-        "id": "ing-rec-11-epices",
-        "name": "Mélange d'épices à fajitas (chili, cumin, ail)",
-        "quantity": 15,
-        "unit": "g",
-        "department": "non_perissable"
-      },
+      { id: 'ing-rec-11-chili', name: 'Poudre de chili', quantity: 6, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-11-cumin', name: 'Cumin moulu', quantity: 5, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-11-ail-poudre', name: 'Poudre d\'ail', quantity: 4, unit: 'g', department: 'non_perissable' },
       {
         "id": "ing-rec-11-huile",
         "name": "Huile d'olive",
@@ -1331,13 +1306,8 @@ export const RECIPES_DATA = [
         "unit": "ml",
         "department": "non_perissable"
       },
-      {
-        "id": "ing-rec-13-sel-poivre",
-        "name": "Sel et poivre du moulin",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-13-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-13-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Cuire le riz basmati dans l'eau bouillante salée pendant 12 minutes, égoutter.",
@@ -1664,13 +1634,8 @@ export const RECIPES_DATA = [
         "unit": "ml",
         "department": "non_perissable"
       },
-      {
-        "id": "ing-rec-16-sel-poivre",
-        "name": "Sel de mer et poivre noir",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-16-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-16-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Mélanger les cubes de porc avec l'origan, la moitié de l'ail, le jus d'un citron et 30 ml d'huile d'olive. Enfiler sur des brochettes.",
@@ -2137,13 +2102,8 @@ export const RECIPES_DATA = [
         "unit": "ml",
         "department": "non_perissable"
       },
-      {
-        "id": "ing-rec-21-chou",
-        "name": "Mélange de chou rouge et chou blanc râpé",
-        "quantity": 250,
-        "unit": "g",
-        "department": "fruits_legumes"
-      },
+      { id: 'ing-rec-21-chou-rouge', name: 'Chou rouge râpé', quantity: 125, unit: 'g', department: 'fruits_legumes' },
+      { id: 'ing-rec-21-chou-blanc', name: 'Chou blanc râpé', quantity: 125, unit: 'g', department: 'fruits_legumes' },
       {
         "id": "ing-rec-21-poivron",
         "name": "Poivron rouge taillé en fines lanières",
@@ -2172,13 +2132,8 @@ export const RECIPES_DATA = [
         "unit": "g",
         "department": "fruits_legumes"
       },
-      {
-        "id": "ing-rec-21-sel-poivre",
-        "name": "Sel et poivre du moulin",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-21-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-21-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Cuire le riz jasmin dans de l'eau salée 12 minutes.",
@@ -2278,13 +2233,8 @@ export const RECIPES_DATA = [
         "unit": "ml",
         "department": "non_perissable"
       },
-      {
-        "id": "ing-rec-22-sel-poivre",
-        "name": "Sel de mer et poivre",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-22-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-22-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Cuire le riz brun à l'eau bouillante salée environ 25 minutes, égoutter.",
@@ -3098,13 +3048,8 @@ export const RECIPES_DATA = [
         "unit": "unité",
         "department": "fruits_legumes"
       },
-      {
-        "id": "ing-rec-30-sel-poivre",
-        "name": "Sel de mer et poivre du moulin",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-30-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-30-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Mariner le poulet avec l'origan, l'ail, le jus d'un citron et l'huile d'olive 10 minutes.",
@@ -3401,13 +3346,8 @@ export const RECIPES_DATA = [
         "unit": "g",
         "department": "non_perissable"
       },
-      {
-        "id": "ing-rec-33-sel-poivre",
-        "name": "Sel de mer et poivre",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-33-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-33-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Préchauffer la plancha à 200°C. Rôtir les frites de patates douces avec 20 ml d'huile d'olive 14 minutes jusqu'à belle dorure.",
@@ -3481,13 +3421,8 @@ export const RECIPES_DATA = [
         "unit": "g",
         "department": "produits_laitiers"
       },
-      {
-        "id": "ing-rec-34-chou",
-        "name": "Chou vert et rouge râpé pour salade",
-        "quantity": 250,
-        "unit": "g",
-        "department": "fruits_legumes"
-      },
+      { id: 'ing-rec-34-chou-vert', name: 'Chou vert râpé', quantity: 125, unit: 'g', department: 'fruits_legumes' },
+      { id: 'ing-rec-34-chou-rouge', name: 'Chou rouge râpé', quantity: 125, unit: 'g', department: 'fruits_legumes' },
       {
         "id": "ing-rec-34-mais",
         "name": "Maïs en grains doux",
@@ -3700,13 +3635,8 @@ export const RECIPES_DATA = [
         "unit": "ml",
         "department": "non_perissable"
       },
-      {
-        "id": "ing-rec-36-sel-poivre",
-        "name": "Sel de mer et poivre du moulin",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-36-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-36-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Enrober les morceaux de poulet d'huile et d'épices barbecue fumées.",
@@ -4020,13 +3950,8 @@ export const RECIPES_DATA = [
         "unit": "ml",
         "department": "non_perissable"
       },
-      {
-        "id": "ing-rec-39-sel-poivre",
-        "name": "Sel de mer et poivre du moulin",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-39-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-39-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Préchauffer la plancha à 210°C. Déposer les frites de patates douces avec l'huile et cuire 14 minutes en remuant.",
@@ -4334,13 +4259,8 @@ export const RECIPES_DATA = [
         "unit": "ml",
         "department": "non_perissable"
       },
-      {
-        "id": "ing-rec-42-sel-poivre",
-        "name": "Sel et poivre du moulin",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-42-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-42-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Préchauffer la plancha à 210°C. Faire rôtir les demi-grelots avec l'huile 14 minutes jusqu'à belle dorure.",
@@ -4380,13 +4300,8 @@ export const RECIPES_DATA = [
     "description": "Un repas complet et équilibré : Tortillas croustillantes au fromage fondu, riz basmati doré et salade fraîche de légumes. Cuit sur la plancha ou en cuisson rapide de semaine pour 4 portions familiales généreuses.",
     "planchaTips": "Plancha à 210°C. Cuire le féculent et les légumes sur la zone moyenne et saisir la protéine sur la zone vive pour un timing de service parfait.",
     "ingredients": [
-      {
-        "id": "ing-rec-43-fromage",
-        "name": "Fromage mozzarella et cheddar râpés",
-        "quantity": 200,
-        "unit": "g",
-        "department": "produits_laitiers"
-      },
+      { id: 'ing-rec-43-mozzarella', name: 'Fromage mozzarella râpé', quantity: 100, unit: 'g', department: 'produits_laitiers' },
+      { id: 'ing-rec-43-cheddar', name: 'Fromage cheddar râpé', quantity: 100, unit: 'g', department: 'produits_laitiers' },
       {
         "id": "ing-rec-43-tortillas",
         "name": "Grandes tortillas de blé",
@@ -4436,13 +4351,8 @@ export const RECIPES_DATA = [
         "unit": "ml",
         "department": "non_perissable"
       },
-      {
-        "id": "ing-rec-43-sel-poivre",
-        "name": "Sel de mer et poivre",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-43-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-43-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Préchauffer la plancha à 190°C.",
@@ -4649,13 +4559,8 @@ export const RECIPES_DATA = [
         "unit": "ml",
         "department": "non_perissable"
       },
-      {
-        "id": "ing-rec-45-sel-poivre",
-        "name": "Sel de mer et poivre du moulin",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-45-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-45-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Préchauffer la plancha à 210°C. Faire rôtir les patates wedges avec l'huile 15 minutes en remuant.",
@@ -4899,13 +4804,9 @@ export const RECIPES_DATA = [
     "description": "Un repas complet et équilibré : Pains naan dorés au fromage fondant et maïs, servis avec salade verte aux poivrons. Cuit sur la plancha ou en cuisson rapide de semaine pour 4 portions familiales généreuses.",
     "planchaTips": "Plancha à 210°C. Cuire le féculent et les légumes sur la zone moyenne et saisir la protéine sur la zone vive pour un timing de service parfait.",
     "ingredients": [
-      {
-        "id": "ing-rec-48-prot",
-        "name": "Dinde hachée maigre cuisinée avec cumin et chili",
-        "quantity": 400,
-        "unit": "g",
-        "department": "viandes"
-      },
+      { id: 'ing-rec-48-prot', name: 'Dinde hachée maigre', quantity: 400, unit: 'g', department: 'viandes' },
+      { id: 'ing-rec-48-cumin', name: 'Cumin moulu', quantity: 5, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-48-chili', name: 'Poudre de chili', quantity: 5, unit: 'g', department: 'non_perissable' },
       {
         "id": "ing-rec-48-pains",
         "name": "Pains plats de type naan ou lavash",
@@ -5172,13 +5073,8 @@ export const RECIPES_DATA = [
         "unit": "ml",
         "department": "non_perissable"
       },
-      {
-        "id": "ing-rec-50-sel-poivre",
-        "name": "Sel de mer et poivre du moulin",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-50-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-50-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Fouetter le sirop d'érable, la moutarde de Dijon, le vinaigre de cidre et l'huile d'olive pour la vinaigrette érable-dijon.",
@@ -5215,13 +5111,7 @@ export const RECIPES_DATA = [
     "description": "Une magnifique bavette de bœuf marinée aux herbes fraîches, ail et piment doux, saisie à très haute température sur la plancha. Servie avec une sauce chimichurri maison, des grelots dorés et des asperges grillées.",
     "planchaTips": "Plancha très chaude (240°C). Saisir la bavette 3 minutes de chaque côté pour une cuisson saignante/médium-saignante, puis la laisser reposer 5 minutes sous un papier d'aluminium avant de trancher contre le grain.",
     "ingredients": [
-      {
-        "id": "ing-rec-51-prot",
-        "name": "Bavette de bœuf marinée à l'ail et huile d'olive",
-        "quantity": 650,
-        "unit": "g",
-        "department": "viandes"
-      },
+      { id: 'ing-rec-51-prot', name: 'Bavette de bœuf', quantity: 650, unit: 'g', department: 'viandes' },
       {
         "id": "ing-rec-51-carb",
         "name": "Pommes de terre grelots lavées et coupées en 2",
@@ -5562,13 +5452,8 @@ export const RECIPES_DATA = [
         "unit": "ml",
         "department": "non_perissable"
       },
-      {
-        "id": "ing-rec-54-sel",
-        "name": "Sel de mer et poivre",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-54-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-54-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Enfiler les cubes de filet de porc mariné sur des brochettes.",
@@ -6431,13 +6316,8 @@ export const RECIPES_DATA = [
         "unit": "unité",
         "department": "fruits_legumes"
       },
-      {
-        "id": "ing-rec-61-sel-poivre",
-        "name": "Sel de mer et poivre noir du moulin",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-61-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-61-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Préparer la sauce burger en mélangeant la mayonnaise, la relish sucrée et le ketchup.",
@@ -6662,13 +6542,8 @@ export const RECIPES_DATA = [
         "unit": "unité",
         "department": "fruits_legumes"
       },
-      {
-        "id": "ing-rec-63-sel-poivre",
-        "name": "Sel de mer et poivre noir du moulin",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-63-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-63-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Dans un bol, mélanger le poulet avec 30 ml d'huile d'olive, le jus de citron, 2 gousses d'ail pressées, l'origan, sel et poivre. Enfiler sur des brochettes.",
@@ -6772,13 +6647,8 @@ export const RECIPES_DATA = [
         "unit": "g",
         "department": "non_perissable"
       },
-      {
-        "id": "ing-rec-64-sel-poivre",
-        "name": "Sel de mer et poivre du moulin",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-64-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-64-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Dans un bol, mélanger le sirop d'érable, la moutarde à l'ancienne, la moutarde de Dijon et une pincée de thym.",
@@ -6902,13 +6772,8 @@ export const RECIPES_DATA = [
         "unit": "g",
         "department": "fruits_legumes"
       },
-      {
-        "id": "ing-rec-65-sel-poivre",
-        "name": "Sel de mer et poivre du moulin",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-65-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-65-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Mariner les lanières de bavette avec 15 ml d'huile, le jus d'une lime, le cumin, le chili doux, sel et poivre.",
@@ -7014,13 +6879,8 @@ export const RECIPES_DATA = [
         "unit": "g",
         "department": "fruits_legumes"
       },
-      {
-        "id": "ing-rec-66-sesame",
-        "name": "Huile et graines de sésame grillées",
-        "quantity": 15,
-        "unit": "ml",
-        "department": "non_perissable"
-      },
+      { id: 'ing-rec-66-huile-sesame', name: 'Huile de sésame grillé', quantity: 15, unit: 'ml', department: 'non_perissable' },
+      { id: 'ing-rec-66-graines-sesame', name: 'Graines de sésame grillées', quantity: 10, unit: 'g', department: 'non_perissable' },
       {
         "id": "ing-rec-66-oignons-verts",
         "name": "Oignons verts émincés",
@@ -7133,13 +6993,8 @@ export const RECIPES_DATA = [
         "unit": "g",
         "department": "non_perissable"
       },
-      {
-        "id": "ing-rec-67-sel-poivre",
-        "name": "Fleur de sel et poivre noir concassé",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-67-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-67-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Dans un plat creux, mariner la bavette de bœuf avec l'huile d'olive, l'ail, le romarin haché, le vinaigre balsamique et du poivre concassé pendant 15 minutes.",
@@ -7372,13 +7227,8 @@ export const RECIPES_DATA = [
         "unit": "g",
         "department": "non_perissable"
       },
-      {
-        "id": "ing-rec-69-sel-poivre",
-        "name": "Sel de mer et poivre blanc du moulin",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-69-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-69-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Cuire le quinoa dans 500 ml d'eau salée à couvert pendant 15 minutes jusqu'à absorption complète, égrainer à la fourchette.",
@@ -7493,13 +7343,8 @@ export const RECIPES_DATA = [
         "unit": "ml",
         "department": "non_perissable"
       },
-      {
-        "id": "ing-rec-70-sel-poivre",
-        "name": "Sel de mer et poivre noir du moulin",
-        "quantity": 5,
-        "unit": "g",
-        "department": "non_perissable"
-      }
+      { id: 'ing-rec-70-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+      { id: 'ing-rec-70-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
     ],
     "steps": [
       "Préparer le pesto de poivrons : mixer au robot les poivrons grillés égouttés avec les amandes, la gousse d'ail, 15 ml d'huile d'olive, sel et poivre jusqu'à consistance tartinable.",
@@ -7614,13 +7459,8 @@ export const RECIPES_DATA = [
               "unit": "g",
               "department": "fruits_legumes"
           },
-          {
-              "id": "ing-rec-71-sel-poivre",
-              "name": "Sel kasher et poivre rose concassé",
-              "quantity": 4,
-              "unit": "g",
-              "department": "non_perissable"
-          }
+          { id: 'ing-rec-71-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+          { id: 'ing-rec-71-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
       ],
       "steps": [
           "Rincer le riz basmati à l'eau froide puis le cuire 12 minutes dans une casserole d'eau bouillante salée. Égoutter, incorporer l'aneth frais haché et garder au chaud.",
@@ -7739,13 +7579,8 @@ export const RECIPES_DATA = [
               "unit": "ml",
               "department": "non_perissable"
           },
-          {
-              "id": "ing-rec-72-flocons-piment",
-              "name": "Pincée de flocons de piment chili et sel de mer",
-              "quantity": 4,
-              "unit": "g",
-              "department": "non_perissable"
-          }
+          { id: 'ing-rec-72-flocons-piment', name: 'Flocons de piment chili', quantity: 2, unit: 'g', department: 'non_perissable' },
+          { id: 'ing-rec-72-sel', name: 'Sel de mer', quantity: 2, unit: 'g', department: 'non_perissable' }
       ],
       "steps": [
           "Préparer le chimichurri : mélanger dans un bol le persil, la coriandre, l'ail haché, l'origan, le vinaigre, le jus d'une lime, 30 ml d'huile d'olive, les flocons de piment et le sel.",
@@ -7822,13 +7657,8 @@ export const RECIPES_DATA = [
               "unit": "g",
               "department": "non_perissable"
           },
-          {
-              "id": "ing-rec-73-poudre-ail",
-              "name": "Ail en poudre et gousse d'ail hachée",
-              "quantity": 10,
-              "unit": "g",
-              "department": "non_perissable"
-          },
+          { id: 'ing-rec-73-poudre-ail', name: 'Ail en poudre', quantity: 5, unit: 'g', department: 'non_perissable' },
+          { id: 'ing-rec-73-ail-frais', name: 'Gousses d\'ail hachées', quantity: 2, unit: 'unité', department: 'fruits_legumes' },
           {
               "id": "ing-rec-73-thym",
               "name": "Thym frais effeuillé",
@@ -7843,13 +7673,8 @@ export const RECIPES_DATA = [
               "unit": "ml",
               "department": "non_perissable"
           },
-          {
-              "id": "ing-rec-73-sel-poivre",
-              "name": "Sel de mer fin et poivre noir moulu",
-              "quantity": 5,
-              "unit": "g",
-              "department": "non_perissable"
-          }
+          { id: 'ing-rec-73-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+          { id: 'ing-rec-73-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
       ],
       "steps": [
           "Dans un grand bol, enrober les hauts de cuisse de poulet avec 20 ml d'huile d'olive, le paprika fumé, l'ail, la moitié du thym, du sel et du poivre.",
@@ -7948,13 +7773,8 @@ export const RECIPES_DATA = [
               "unit": "ml",
               "department": "non_perissable"
           },
-          {
-              "id": "ing-rec-74-sel-poivre",
-              "name": "Fleur de sel et poivre blanc",
-              "quantity": 4,
-              "unit": "g",
-              "department": "non_perissable"
-          }
+          { id: 'ing-rec-74-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+          { id: 'ing-rec-74-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
       ],
       "steps": [
           "Rincer le quinoa abondamment et le cuire 14 minutes dans 500 ml d'eau bouillante salée. Égoutter, aérer à la fourchette et incorporer la coriandre et le zeste de lime.",
@@ -8020,13 +7840,8 @@ export const RECIPES_DATA = [
               "unit": "g",
               "department": "fruits_legumes"
           },
-          {
-              "id": "ing-rec-75-chou-rave",
-              "name": "Chou blanc et rouge râpé en salade croquante (légume)",
-              "quantity": 300,
-              "unit": "g",
-              "department": "fruits_legumes"
-          },
+          { id: 'ing-rec-75-chou-blanc', name: 'Chou blanc râpé', quantity: 150, unit: 'g', department: 'fruits_legumes' },
+          { id: 'ing-rec-75-chou-rouge', name: 'Chou rouge râpé', quantity: 150, unit: 'g', department: 'fruits_legumes' },
           {
               "id": "ing-rec-75-oignons-verts",
               "name": "Oignons verts finement émincés",
@@ -8055,13 +7870,8 @@ export const RECIPES_DATA = [
               "unit": "ml",
               "department": "non_perissable"
           },
-          {
-              "id": "ing-rec-75-mayo",
-              "name": "Mayonnaise légère et filet d'huile de sésame",
-              "quantity": 30,
-              "unit": "ml",
-              "department": "non_perissable"
-          },
+          { id: 'ing-rec-75-mayo', name: 'Mayonnaise légère', quantity: 30, unit: 'ml', department: 'non_perissable' },
+          { id: 'ing-rec-75-huile-sesame', name: 'Huile de sésame grillé', quantity: 5, unit: 'ml', department: 'non_perissable' },
           {
               "id": "ing-rec-75-huile",
               "name": "Huile végétale pour la cuisson",
@@ -8069,13 +7879,8 @@ export const RECIPES_DATA = [
               "unit": "ml",
               "department": "non_perissable"
           },
-          {
-              "id": "ing-rec-75-sel-poivre",
-              "name": "Sel kasher et poivre blanc moulu",
-              "quantity": 4,
-              "unit": "g",
-              "department": "non_perissable"
-          }
+          { id: 'ing-rec-75-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+          { id: 'ing-rec-75-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
       ],
       "steps": [
           "Assaisonner le porc haché avec le gingembre râpé, la moitié des oignons verts, sel et poivre. Former 4 boules régulières sans trop tasser la viande.",
@@ -8169,13 +7974,9 @@ export const RECIPES_DATA = [
               "unit": "unité",
               "department": "fruits_legumes"
           },
-          {
-              "id": "ing-rec-76-muscade",
-              "name": "Pincée de muscade moulue, sel et poivre noir",
-              "quantity": 4,
-              "unit": "g",
-              "department": "non_perissable"
-          }
+          { id: 'ing-rec-76-muscade', name: 'Muscade moulue', quantity: 1, unit: 'g', department: 'non_perissable' },
+          { id: 'ing-rec-76-sel', name: 'Sel de mer', quantity: 2, unit: 'g', department: 'non_perissable' },
+          { id: 'ing-rec-76-poivre', name: 'Poivre noir moulu', quantity: 1, unit: 'g', department: 'non_perissable' }
       ],
       "steps": [
           "Faire cuire les cubes de patates douces dans l'eau bouillante salée 15 minutes. Égoutter, écraser à la fourchette avec 10 g de beurre, une pincée de muscade, sel et poivre. Garder au chaud.",
@@ -8275,13 +8076,8 @@ export const RECIPES_DATA = [
               "unit": "ml",
               "department": "non_perissable"
           },
-          {
-              "id": "ing-rec-77-sel-poivre",
-              "name": "Sel de mer et poivre noir du moulin",
-              "quantity": 4,
-              "unit": "g",
-              "department": "non_perissable"
-          }
+          { id: 'ing-rec-77-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+          { id: 'ing-rec-77-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
       ],
       "steps": [
           "Faire cuire les pâtes orzo 9 minutes dans de l'eau bouillante salée. Égoutter, mélanger avec la moitié du pesto de basilic et le parmesan râpé.",
@@ -8381,13 +8177,8 @@ export const RECIPES_DATA = [
               "unit": "ml",
               "department": "non_perissable"
           },
-          {
-              "id": "ing-rec-78-huile-sesame",
-              "name": "Huile de sésame grillé et graines de sésame",
-              "quantity": 15,
-              "unit": "ml",
-              "department": "non_perissable"
-          },
+          { id: 'ing-rec-78-huile-sesame', name: 'Huile de sésame grillé', quantity: 15, unit: 'ml', department: 'non_perissable' },
+          { id: 'ing-rec-78-graines-sesame', name: 'Graines de sésame', quantity: 10, unit: 'g', department: 'non_perissable' },
           {
               "id": "ing-rec-78-huile-cuisson",
               "name": "Huile végétale pour la cuisson",
@@ -8495,13 +8286,9 @@ export const RECIPES_DATA = [
               "unit": "g",
               "department": "fruits_legumes"
           },
-          {
-              "id": "ing-rec-79-cumin-cannelle",
-              "name": "Mélange cumin moulu, coriandre et pincée de cannelle",
-              "quantity": 8,
-              "unit": "g",
-              "department": "non_perissable"
-          },
+          { id: 'ing-rec-79-cumin', name: 'Cumin moulu', quantity: 4, unit: 'g', department: 'non_perissable' },
+          { id: 'ing-rec-79-coriandre-moulue', name: 'Coriandre moulue', quantity: 3, unit: 'g', department: 'non_perissable' },
+          { id: 'ing-rec-79-cannelle', name: 'Cannelle moulue', quantity: 1, unit: 'g', department: 'non_perissable' },
           {
               "id": "ing-rec-79-tzatziki",
               "name": "Sauce tzatziki au yogourt grec et ail",
@@ -8516,13 +8303,8 @@ export const RECIPES_DATA = [
               "unit": "ml",
               "department": "non_perissable"
           },
-          {
-              "id": "ing-rec-79-sel-poivre",
-              "name": "Sel de mer et poivre noir moulu",
-              "quantity": 4,
-              "unit": "g",
-              "department": "non_perissable"
-          }
+          { id: 'ing-rec-79-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+          { id: 'ing-rec-79-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
       ],
       "steps": [
           "Dans un grand bol, malaxer le bœuf haché avec la moitié de l'oignon haché, la menthe, le persil, les épices, sel et poivre. Façonner 8 boudins réguliers autour de brochettes.",
@@ -8571,13 +8353,8 @@ export const RECIPES_DATA = [
               "unit": "g",
               "department": "viandes"
           },
-          {
-              "id": "ing-rec-80-riz-sauvage",
-              "name": "Mélange de riz brun et riz sauvage (féculent sans gluten)",
-              "quantity": 280,
-              "unit": "g",
-              "department": "non_perissable"
-          },
+          { id: 'ing-rec-80-riz-brun', name: 'Riz brun (féculent sans gluten)', quantity: 200, unit: 'g', department: 'non_perissable' },
+          { id: 'ing-rec-80-riz-sauvage', name: 'Riz sauvage (féculent sans gluten)', quantity: 80, unit: 'g', department: 'non_perissable' },
           {
               "id": "ing-rec-80-champignons",
               "name": "Champignons cremini tranchés (légume)",
@@ -8634,13 +8411,8 @@ export const RECIPES_DATA = [
               "unit": "ml",
               "department": "non_perissable"
           },
-          {
-              "id": "ing-rec-80-sel-poivre",
-              "name": "Sel de mer fin et poivre blanc moulu",
-              "quantity": 4,
-              "unit": "g",
-              "department": "non_perissable"
-          }
+          { id: 'ing-rec-80-sel', name: 'Sel de mer', quantity: 3, unit: 'g', department: 'non_perissable' },
+          { id: 'ing-rec-80-poivre', name: 'Poivre noir du moulin', quantity: 2, unit: 'g', department: 'non_perissable' }
       ],
       "steps": [
           "Faire cuire le riz brun et sauvage selon les indications de l'emballage (environ 25 minutes). Égoutter, ajouter un filet d'huile d'olive, persil et garder au chaud.",
