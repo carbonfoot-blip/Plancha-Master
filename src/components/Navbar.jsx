@@ -1,103 +1,177 @@
+import React from 'react';
 import {
   Flame,
-  UtensilsCrossed,
+  CalendarDays,
   ShoppingCart,
-  ExternalLink,
-  Sparkles,
+  Tag,
+  User,
+  Plus,
   Users,
   Lock,
-  Unlock,
-  Plus,
-  Tag,
-  Smartphone,
+  Sparkles,
   X,
-  User,
-  Crown,
-  LogOut,
-  ShieldCheck
+  Crown
 } from 'lucide-react';
 
 export default function Navbar({
-  activeStep,
-  setActiveStep,
+  activeTab,
+  onSelectTab,
   selectedCount,
+  groceryStats,
+  dealsCount,
   portions,
   setPortions,
-  isCloudActive,
   isAdmin,
-  onOpenAdminAuth,
-  onLockAdmin,
-  onOpenCloudConfig,
+  user,
   onOpenNewRecipe,
-  onOpenPwaModal,
+  onOpenSubscription,
   onOpenReleaseNotes,
   hasUnreadReleaseNotes,
   activeReleaseNotes,
   showBroadcastBanner,
-  onDismissBroadcast,
-  user,
-  onOpenAuth,
-  onOpenSubscription,
-  onLogout
+  onDismissBroadcast
 }) {
   const isPremiumUser = Boolean(isAdmin || user?.plan === 'premium');
 
-  const steps = [
-    { id: 0, label: 'Rabais de la semaine', shortLabel: 'Rabais', icon: Tag, isDeals: true, badge: '🔥 Spéciaux', isLocked: false },
-    { id: 1, label: 'Choisir les repas', shortLabel: 'Repas', icon: UtensilsCrossed, badge: `${selectedCount}/5`, isLocked: false },
-    { id: 2, label: 'Menu de la semaine', shortLabel: 'Menu', icon: Flame, badge: `${selectedCount}`, isLocked: !isPremiumUser },
-    { id: 3, label: 'Liste d\'épicerie', shortLabel: 'Épicerie', icon: ShoppingCart, isLocked: !isPremiumUser },
-    { id: 4, label: 'Commandes en ligne', shortLabel: 'Épiceries', icon: ExternalLink, isLocked: !isPremiumUser }
+  const navItems = [
+    {
+      id: 'recipes',
+      label: 'Recettes',
+      icon: Flame,
+      badge: selectedCount > 0 ? `${selectedCount}` : null,
+      isLocked: false
+    },
+    {
+      id: 'menu',
+      label: 'Menu',
+      icon: CalendarDays,
+      badge: selectedCount > 0 ? `${selectedCount}` : null,
+      isLocked: !isPremiumUser
+    },
+    {
+      id: 'grocery',
+      label: 'Épicerie',
+      icon: ShoppingCart,
+      isCentral: true,
+      badge: groceryStats?.totalItems > 0 ? `${groceryStats.totalItems - groceryStats.checkedItems}` : null,
+      isLocked: !isPremiumUser
+    },
+    {
+      id: 'deals',
+      label: 'Rabais',
+      icon: Tag,
+      badge: null,
+      isLocked: false
+    },
+    {
+      id: 'account',
+      label: 'Compte',
+      icon: User,
+      hasDot: hasUnreadReleaseNotes,
+      isLocked: false
+    }
   ];
 
-  const handleStepClick = (step) => {
-    if (step.isLocked) {
+  // Dynamic minimalist top bar metadata
+  const headerMeta = {
+    recipes: {
+      title: 'Recettes',
+      counter: `${selectedCount} / 5 repas`
+    },
+    menu: {
+      title: 'Menu',
+      counter: `${selectedCount} repas`
+    },
+    grocery: {
+      title: 'Épicerie',
+      counter: `${groceryStats?.checkedItems || 0}/${groceryStats?.totalItems || 0} articles`
+    },
+    deals: {
+      title: 'Rabais',
+      counter: `${dealsCount || 0} spéciaux`
+    },
+    account: {
+      title: 'Compte',
+      counter: isAdmin ? 'Admin' : user?.plan === 'premium' ? 'Premium' : 'Gratuit'
+    }
+  }[activeTab] || { title: 'PlanchaMaster', counter: '' };
+
+  const handleNavClick = (item) => {
+    if (item.isLocked) {
       onOpenSubscription();
       return;
     }
-    setActiveStep(step.id);
+    onSelectTab(item.id);
   };
 
   return (
-    <header className="site-header">
-      <div className="header-container">
-        {/* Logo & Brand */}
-        <div className="brand-section" onClick={() => setActiveStep(1)} role="button" tabIndex={0} id="nav-brand-logo">
-          <div className="logo-badge">
-            <Flame className="logo-icon-flame" size={22} />
+    <>
+      {/* =====================================================================
+          DESKTOP LEFT SIDEBAR (>= 1024px)
+          ===================================================================== */}
+      <aside className="desktop-sidebar" aria-label="Navigation principale">
+        <div className="sidebar-brand" onClick={() => onSelectTab('recipes')} role="button" tabIndex={0}>
+          <div className="brand-flame-badge">
+            <Flame size={22} />
           </div>
-          <div className="brand-text">
-            <div className="brand-title">
-              Plancha<span className="brand-accent">Master</span>
-            </div>
-            <div className="brand-subtitle">Repas Familiaux & Épicerie</div>
+          <div className="brand-text-stack">
+            <span className="brand-name">
+              Plancha<span className="text-accent">Master</span>
+            </span>
+            <span className="brand-sub">Cuisine & Épicerie QC</span>
           </div>
         </div>
 
-        {/* Global Controls: Portions, Account & Subscriptions, Admin, Reset */}
-        <div className="header-controls">
-          {/* Portion Adjuster */}
-          <div className="portion-selector-pill" title="Ajuster le nombre de portions">
-            <Users size={15} className="portion-icon" />
-            <span className="portion-label">Portions :</span>
-            <div className="portion-buttons">
+        <nav className="sidebar-nav-list">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                id={`sidebar-nav-${item.id}`}
+                className={`sidebar-nav-btn ${isActive ? 'is-active' : ''} ${item.isCentral ? 'is-featured-grocery' : ''} ${item.isLocked ? 'is-locked' : ''}`}
+                onClick={() => handleNavClick(item)}
+              >
+                <span className="sidebar-nav-icon-wrap">
+                  <Icon size={20} />
+                  {item.hasDot && <span className="nav-unread-dot" />}
+                </span>
+                <span className="sidebar-nav-label">{item.label}</span>
+                {item.isLocked ? (
+                  <Lock size={14} className="sidebar-lock-icon" />
+                ) : item.badge ? (
+                  <span className="sidebar-nav-badge tabular-nums">{item.badge}</span>
+                ) : null}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="sidebar-bottom-stack">
+          {/* Quick Portions Stepper */}
+          <div className="sidebar-portions-card">
+            <div className="sidebar-portions-label">
+              <Users size={15} className="text-accent" />
+              <span>Portions</span>
+            </div>
+            <div className="compact-stepper">
               <button
                 type="button"
-                className="btn-portion-step"
+                className="btn-stepper-mini"
                 onClick={() => setPortions(Math.max(1, portions - 1))}
                 disabled={portions <= 1}
-                id="btn-portion-decrease"
                 aria-label="Diminuer les portions"
               >
-                -
+                −
               </button>
-              <span className="portion-value" id="current-portion-count">{portions}</span>
+              <span className="stepper-val tabular-nums">{portions}</span>
               <button
                 type="button"
-                className="btn-portion-step"
+                className="btn-stepper-mini"
                 onClick={() => setPortions(Math.min(12, portions + 1))}
                 disabled={portions >= 12}
-                id="btn-portion-increase"
                 aria-label="Augmenter les portions"
               >
                 +
@@ -105,205 +179,190 @@ export default function Navbar({
             </div>
           </div>
 
-          {/* Bouton Monétisation / Forfaits */}
           {!isPremiumUser && (
             <button
               type="button"
-              className="btn-upgrade-premium"
+              className="sidebar-premium-cta"
               onClick={onOpenSubscription}
-              title="Passer à Plancha-Master Premium (2.99$/mois ou 24.99$/an)"
-              id="btn-nav-upgrade-premium"
             >
-              <Crown size={14} className="premium-crown-pulse" />
-              <span className="btn-text-hide-mobile">Passer à Premium</span>
+              <Crown size={16} />
+              <span>Passer à Premium</span>
             </button>
           )}
 
-          {/* User Account & Login / Profile section */}
-          {user?.isLoggedIn ? (
-            <div className="user-profile-nav-pill">
-              <div
-                className="user-profile-info"
-                onClick={user.plan === 'free' ? onOpenSubscription : undefined}
-                role={user.plan === 'free' ? 'button' : undefined}
-                tabIndex={user.plan === 'free' ? 0 : undefined}
-                title={user.plan === 'free' ? 'Cliquez pour mettre à niveau votre compte' : 'Compte actif'}
-              >
-                <div className="user-avatar-circle">
-                  {user.displayName ? user.displayName.charAt(0).toUpperCase() : 'U'}
-                </div>
-                <div className="user-text-col btn-text-hide-mobile">
-                  <span className="user-name-label">{user.displayName || user.email?.split('@')[0]}</span>
-                  {isAdmin ? (
-                    <span className="badge-user-role role-admin">
-                      <ShieldCheck size={10} /> Admin
-                    </span>
-                  ) : user.plan === 'premium' ? (
-                    <span className="badge-user-role role-premium">
-                      <Crown size={10} /> Premium
-                    </span>
-                  ) : (
-                    <span className="badge-user-role role-free">Gratuit ⚡</span>
-                  )}
-                </div>
-              </div>
-
-              <button
-                type="button"
-                className="btn-logout-icon"
-                onClick={onLogout}
-                title="Se déconnecter"
-                aria-label="Déconnexion"
-              >
-                <LogOut size={14} />
-              </button>
-            </div>
-          ) : (
+          {isAdmin && (
             <button
               type="button"
-              className="btn-auth-trigger"
-              onClick={() => onOpenAuth('login')}
-              title="Se connecter ou créer un compte"
-              id="btn-nav-auth-login"
+              className="sidebar-add-recipe-btn"
+              onClick={onOpenNewRecipe}
             >
-              <User size={14} />
-              <span className="admin-btn-text">Connexion</span>
+              <Plus size={16} />
+              <span>Nouvelle recette</span>
             </button>
           )}
+        </div>
+      </aside>
 
-          {/* Admin Controls */}
-          {isAdmin ? (
-            <div className="admin-active-controls">
+      {/* =====================================================================
+          MINIMALIST TOP HEADER (Mobile & Desktop)
+          ===================================================================== */}
+      <header className="top-minimal-header">
+        <div className="top-header-inner">
+          <div className="top-header-left">
+            <div className="mobile-logo-mark" onClick={() => onSelectTab('recipes')} role="button" tabIndex={0}>
+              <Flame size={18} />
+            </div>
+            <h1 className="top-header-title">{headerMeta.title}</h1>
+            <span className="top-header-counter tabular-nums">{headerMeta.counter}</span>
+          </div>
+
+          <div className="top-header-right">
+            {/* Compact Portions Pill on Mobile/Tablet */}
+            <div className="header-portions-pill" title="Portions familiales">
               <button
                 type="button"
-                className="btn-nav-add-recipe"
+                className="btn-pill-step"
+                onClick={() => setPortions(Math.max(1, portions - 1))}
+                disabled={portions <= 1}
+                aria-label="Diminuer les portions"
+              >
+                −
+              </button>
+              <span className="header-portions-val tabular-nums">
+                <Users size={13} /> {portions}
+              </span>
+              <button
+                type="button"
+                className="btn-pill-step"
+                onClick={() => setPortions(Math.min(12, portions + 1))}
+                disabled={portions >= 12}
+                aria-label="Augmenter les portions"
+              >
+                +
+              </button>
+            </div>
+
+            {isAdmin ? (
+              <button
+                type="button"
+                className="btn-header-action-primary"
                 onClick={onOpenNewRecipe}
-                id="btn-nav-create-recipe"
+                id="btn-header-add-recipe"
                 title="Créer une nouvelle recette"
               >
-                <Plus size={14} />
-                <span className="btn-text-hide-mobile">Nouvelle Recette</span>
+                <Plus size={17} />
+                <span className="hide-xs">Recette</span>
               </button>
-
+            ) : !isPremiumUser ? (
               <button
                 type="button"
-                className={`btn-cloud-status ${isCloudActive ? 'is-cloud-connected' : 'is-cloud-local'}`}
-                onClick={onOpenCloudConfig}
-                title={isCloudActive ? "Connecté à Firebase Cloud Firestore" : "Mode local actif"}
-                id="btn-nav-cloud-config"
+                className="btn-header-premium"
+                onClick={onOpenSubscription}
+                title="Passer à Premium"
               >
-                <span className="cloud-dot"></span>
-                <span className="cloud-btn-text btn-text-hide-mobile">{isCloudActive ? "Cloud BD" : "BD Locale"}</span>
+                <Crown size={15} />
+                <span className="hide-xs">Premium</span>
               </button>
-
+            ) : (
               <button
                 type="button"
-                className="btn-lock-admin"
-                onClick={onLockAdmin}
-                title="Quitter le mode administrateur"
-                id="btn-nav-lock-admin"
+                className="btn-header-icon"
+                onClick={onOpenReleaseNotes}
+                title="Nouveautés"
+                aria-label="Nouveautés"
               >
-                <Unlock size={14} />
-                <span className="lock-text">Verrouiller</span>
+                <Sparkles size={17} />
+                {hasUnreadReleaseNotes && <span className="nav-unread-dot" />}
               </button>
-            </div>
-          ) : !user?.isLoggedIn ? (
+            )}
+          </div>
+        </div>
+
+        {/* Subtle Dismissible Release Notes Strip */}
+        {showBroadcastBanner && activeReleaseNotes?.length > 0 && (
+          <div className="broadcast-strip-dark">
             <button
               type="button"
-              className="btn-unlock-trigger"
-              onClick={onOpenAdminAuth}
-              title="Accès Administrateur par PIN de secours"
-              id="btn-nav-unlock-admin"
+              className="broadcast-strip-trigger"
+              onClick={onOpenReleaseNotes}
             >
-              <Lock size={14} />
-              <span className="admin-btn-text">Admin</span>
+              <span className="broadcast-ver-pill">✨ {activeReleaseNotes[0].version}</span>
+              <span className="broadcast-msg-truncate">{activeReleaseNotes[0].title}</span>
             </button>
-          ) : null}
-
-          {/* Bouton Nouveautés & Mises à Jour (Broadcast) */}
-          <button
-            type="button"
-            className={`btn-release-notes ${hasUnreadReleaseNotes ? 'has-unread' : ''}`}
-            onClick={onOpenReleaseNotes}
-            title="Consulter les dernières nouveautés de l'application"
-            id="btn-nav-release-notes"
-          >
-            <Sparkles size={14} className="release-sparkle-icon" />
-            <span className="pwa-install-text btn-text-hide-mobile">Nouveautés</span>
-            {hasUnreadReleaseNotes && <span className="release-unread-dot" title="Nouvelles mises à jour disponibles" />}
-          </button>
-
-          {/* Bouton Installer l'Application (PWA) */}
-          <button
-            type="button"
-            className="btn-pwa-install-trigger"
-            onClick={onOpenPwaModal}
-            title="Installer l'application sur votre téléphone (iOS / Android)"
-            id="btn-nav-install-pwa"
-          >
-            <Smartphone size={14} />
-            <span className="pwa-install-text btn-text-hide-mobile">Installer l'App</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Broadcast Top Strip (Affiché subtilement si des nouveautés récentes existent) */}
-      {showBroadcastBanner && activeReleaseNotes && activeReleaseNotes.length > 0 && (
-        <div className="broadcast-top-strip animate-fade-in" id="navbar-broadcast-strip">
-          <div className="broadcast-strip-content" onClick={onOpenReleaseNotes} role="button" tabIndex={0}>
-            <span className="broadcast-sparkle-pill">✨ {activeReleaseNotes[0].version}</span>
-            <span className="broadcast-strip-text">{activeReleaseNotes[0].title}</span>
-            <span className="broadcast-strip-cta">Voir les nouveautés →</span>
+            <button
+              type="button"
+              className="broadcast-close-btn"
+              onClick={onDismissBroadcast}
+              aria-label="Masquer"
+            >
+              <X size={15} />
+            </button>
           </div>
-          <button
-            type="button"
-            className="broadcast-strip-close"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (onDismissBroadcast) onDismissBroadcast();
-            }}
-            title="Masquer cette notification"
-            aria-label="Fermer"
-          >
-            <X size={14} />
-          </button>
-        </div>
-      )}
+        )}
+      </header>
 
-      {/* 4 Steps Navigation Bar */}
-      <nav className="steps-nav-bar" aria-label="Étapes de planification">
-        <div className="steps-nav-container">
-          {steps.map((step) => {
-            const Icon = step.icon;
-            const isActive = activeStep === step.id;
-            const isCompleted = activeStep > step.id || (step.id === 1 && selectedCount >= 5);
+      {/* =====================================================================
+          MOBILE BOTTOM NAVIGATION BAR (< 1024px) — 5 BUTTONS, CENTRAL ELEVATED
+          ===================================================================== */}
+      <nav className="mobile-bottom-nav" aria-label="Navigation mobile">
+        <div className="mobile-bottom-nav-inner">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+
+            if (item.isCentral) {
+              return (
+                <div key={item.id} className="bottom-nav-central-slot">
+                  <button
+                    type="button"
+                    id={`mobile-nav-${item.id}`}
+                    className={`bottom-nav-central-btn ${isActive ? 'is-active' : ''}`}
+                    onClick={() => handleNavClick(item)}
+                    aria-label={item.label}
+                  >
+                    <Icon size={24} strokeWidth={2.2} />
+                    {item.isLocked ? (
+                      <span className="central-lock-badge">
+                        <Lock size={10} />
+                      </span>
+                    ) : item.badge ? (
+                      <span className="central-count-badge tabular-nums">{item.badge}</span>
+                    ) : null}
+                  </button>
+                  <span className={`bottom-nav-central-label ${isActive ? 'is-active' : ''}`}>
+                    {item.label}
+                  </span>
+                </div>
+              );
+            }
 
             return (
               <button
-                key={step.id}
+                key={item.id}
                 type="button"
-                id={`step-nav-btn-${step.id}`}
-                className={`step-nav-item ${step.isDeals ? 'step-deals-item' : ''} ${step.isLocked ? 'is-locked-step' : ''} ${isActive ? 'is-active' : ''} ${isCompleted ? 'is-completed' : ''}`}
-                onClick={() => handleStepClick(step)}
+                id={`mobile-nav-${item.id}`}
+                className={`bottom-nav-item ${isActive ? 'is-active' : ''}`}
+                onClick={() => handleNavClick(item)}
+                aria-label={item.label}
               >
-                <div className={`step-number-circle ${step.isDeals ? 'deals-circle' : ''} ${step.isLocked ? 'locked-circle' : ''}`}>
-                  {step.isLocked ? <Lock size={12} /> : step.isDeals ? <Tag size={13} /> : step.id}
-                </div>
-                <Icon size={16} className="step-icon" />
-                <span className="step-title step-title-full">{step.label}</span>
-                <span className="step-title step-title-short">{step.shortLabel}</span>
-                {step.isLocked ? (
-                  <span className="step-badge badge-locked">🔒 Premium</span>
-                ) : step.badge ? (
-                  <span className={`step-badge ${step.isDeals ? 'badge-deals-hot' : ''} ${selectedCount >= 5 && !step.isDeals ? 'badge-full' : ''}`}>
-                    {step.badge}
-                  </span>
-                ) : null}
+                <span className="bottom-nav-icon-box">
+                  <Icon size={21} strokeWidth={isActive ? 2.3 : 1.8} />
+                  {item.isLocked && (
+                    <span className="nav-mini-lock">
+                      <Lock size={9} />
+                    </span>
+                  )}
+                  {item.hasDot && <span className="nav-unread-dot" />}
+                  {!item.isLocked && item.badge && item.id === 'menu' && (
+                    <span className="nav-mini-badge tabular-nums">{item.badge}</span>
+                  )}
+                </span>
+                <span className="bottom-nav-label">{item.label}</span>
               </button>
             );
           })}
         </div>
       </nav>
-    </header>
+    </>
   );
 }

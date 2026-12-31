@@ -8,45 +8,41 @@ import {
   Trash2,
   Check,
   Sparkles,
-  ArrowRight,
   ShoppingCart,
-  Layers,
   RotateCcw,
-  CheckCircle2,
   Share2,
-  PackageCheck,
   Home,
   ChevronDown,
   ChevronUp,
-  Undo2
+  Undo2,
+  Store,
+  X
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { GROCERY_DEPARTMENTS } from '../data/recipes';
 import { formatGroceryListForClipboard } from '../utils/storeLinks';
+import Step4OnlineStores from './Step4OnlineStores';
 
 export default function Step3GroceryList({
   groceryDepartments,
   groceryStats,
-  checkedState,
   onToggleItemCheck,
   onToggleAllDept,
   onResetAllChecks,
-  customItems,
   onAddCustomItem,
   onRemoveCustomItem,
   onToggleExcludeItem,
   onShareMenu,
   portions,
   selectedRecipes,
-  onGoToStep2,
-  onNextStep
+  subTab = 'list',
+  onChangeSubTab
 }) {
   const [copied, setCopied] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
-  const [showExcludedSection, setShowExcludedSection] = useState(true);
+  const [showExcludedSection, setShowExcludedSection] = useState(false);
 
-  // Formulaire d'ajout personnalisé
   const [newItemName, setNewItemName] = useState('');
   const [newItemQty, setNewItemQty] = useState('1');
   const [newItemUnit, setNewItemUnit] = useState('unité');
@@ -102,322 +98,322 @@ export default function Step3GroceryList({
   };
 
   return (
-    <div className="step-page-container animate-fade-in" id="step-3-grocery-screen">
-      {/* Top Banner */}
-      <div className="grocery-header-bar">
-        <div className="grocery-header-info">
-          <div className="hero-tagline">
-            <span className="hero-pill">Étape 3 sur 4</span>
-            <span className="hero-subpill">Cumul automatique des {selectedRecipes.length} repas</span>
-          </div>
-          <h1 className="grocery-page-title">Votre Liste d'Épicerie Intelligente</h1>
-          <p className="grocery-page-subtitle">
-            Tous les ingrédients sont automatiquement additionnés et classés par rayon. Vous pouvez exclure les articles que vous avez déjà en réserve !
-          </p>
-        </div>
+    <div className="screen-container animate-fade-in" id="step-3-grocery-screen">
+      {/* Segmented Switcher: Mode Magasin vs Commande en Ligne */}
+      <div className="grocery-segmented-switch" role="tablist" aria-label="Mode épicerie">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subTab === 'list'}
+          className={`segmented-tab-btn ${subTab === 'list' ? 'is-active' : ''}`}
+          onClick={() => onChangeSubTab && onChangeSubTab('list')}
+          id="tab-grocery-store-mode"
+        >
+          <ShoppingCart size={16} />
+          <span>En magasin</span>
+          <span className="segmented-count tabular-nums">
+            {groceryStats.totalItems - groceryStats.checkedItems}
+          </span>
+        </button>
 
-        {/* Action Buttons Toolbar */}
-        <div className="grocery-toolbar-actions">
-          <button
-            type="button"
-            className="btn-toolbar-action btn-share-highlight"
-            onClick={handleShare}
-            id="btn-share-grocery-list"
-            title="Partager le menu et la liste d'épicerie avec votre conjointe / famille"
-          >
-            {shareCopied ? <Check size={16} color="#16a34a" /> : <Share2 size={16} />}
-            <span>{shareCopied ? 'Lien de partage copié !' : 'Partager le menu'}</span>
-          </button>
-
-          <button
-            type="button"
-            className="btn-toolbar-action"
-            onClick={() => setShowAddModal(true)}
-            id="btn-open-add-custom-item"
-            title="Ajouter un article hors recette (ex: lait, café, collations)"
-          >
-            <Plus size={16} />
-            <span>Ajouter un article</span>
-          </button>
-
-          <button
-            type="button"
-            className="btn-toolbar-action"
-            onClick={handleCopyList}
-            id="btn-copy-grocery-list"
-          >
-            {copied ? <Check size={16} color="#16a34a" /> : <Copy size={16} />}
-            <span>{copied ? 'Copié dans le presse-papier !' : 'Copier la liste'}</span>
-          </button>
-
-          <button
-            type="button"
-            className="btn-toolbar-action"
-            onClick={handlePrint}
-            id="btn-print-grocery-list"
-          >
-            <Printer size={16} />
-            <span>Imprimer</span>
-          </button>
-
-          <button
-            type="button"
-            id="btn-goto-step4-top"
-            className="btn-primary-glow"
-            onClick={onNextStep}
-          >
-            <span>Commander en ligne</span>
-            <ArrowRight size={18} />
-          </button>
-        </div>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subTab === 'online'}
+          className={`segmented-tab-btn ${subTab === 'online' ? 'is-active' : ''}`}
+          onClick={() => onChangeSubTab && onChangeSubTab('online')}
+          id="tab-grocery-online-mode"
+        >
+          <Store size={16} />
+          <span>Commander en ligne</span>
+        </button>
       </div>
 
-      {/* Progress & Stats Card */}
-      <div className="grocery-stats-dashboard">
-        <div className="stats-card">
-          <div className="stats-card-icon bg-orange-soft">
-            <ShoppingCart size={22} className="text-orange" />
-          </div>
-          <div className="stats-card-data">
-            <span className="stats-number" id="stats-total-items-count">{groceryStats.totalItems}</span>
-            <span className="stats-label">Articles à acheter</span>
-          </div>
-        </div>
-
-        <div className="stats-card">
-          <div className="stats-card-icon bg-green-soft">
-            <CheckCircle2 size={22} className="text-green" />
-          </div>
-          <div className="stats-card-data">
-            <span className="stats-number" id="stats-checked-items-count">
-              {groceryStats.checkedItems} / {groceryStats.totalItems}
-            </span>
-            <span className="stats-label">Articles cochés ({groceryStats.progressPercent}%)</span>
-          </div>
-        </div>
-
-        {excludedItems.length > 0 && (
-          <div className="stats-card">
-            <div className="stats-card-icon bg-slate-soft">
-              <Home size={22} className="text-slate" />
-            </div>
-            <div className="stats-card-data">
-              <span className="stats-number" id="stats-excluded-items-count">
-                {excludedItems.length}
-              </span>
-              <span className="stats-label">En réserve à la maison</span>
-            </div>
-          </div>
-        )}
-
-        <div className="stats-card-actions">
-          {groceryStats.checkedItems > 0 && (
-            <button
-              type="button"
-              className="btn-reset-checks"
-              onClick={onResetAllChecks}
-              title="Décocher toutes les cases"
-            >
-              <RotateCcw size={14} />
-              <span>Décocher tout</span>
-            </button>
-          )}
-
-          {groceryStats.progressPercent === 100 && groceryStats.totalItems > 0 && (
-            <button
-              type="button"
-              className="btn-celebrate-done"
-              onClick={handleTriggerConfetti}
-            >
-              <Sparkles size={16} />
-              <span>Épicerie terminée ! 🎉</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Grocery Departments List */}
-      <div className="departments-list-container">
-        {Object.keys(GROCERY_DEPARTMENTS).map((deptKey) => {
-          const dept = groceryDepartments[deptKey];
-          if (!dept || dept.items.length === 0) return null;
-
-          const allDeptChecked = dept.items.every(item => item.isChecked);
-
-          return (
-            <div key={dept.id} className="grocery-department-block" id={`dept-section-${dept.id}`}>
-              <div className="department-header-row">
-                <div className="department-title-left">
-                  <span className="dept-icon-symbol">{dept.icon}</span>
-                  <h3 className="dept-name-heading">{dept.name}</h3>
-                  <span className="dept-items-count-badge">{dept.items.length}</span>
-                </div>
-
-                <button
-                  type="button"
-                  className="btn-check-all-dept"
-                  onClick={() => onToggleAllDept(dept.id, !allDeptChecked)}
-                >
-                  {allDeptChecked ? 'Tout décocher' : 'Tout cocher ce rayon'}
-                </button>
+      {subTab === 'online' ? (
+        <Step4OnlineStores
+          groceryDepartments={groceryDepartments}
+          portions={portions}
+          selectedRecipes={selectedRecipes}
+        />
+      ) : (
+        <>
+          {/* Store Mode Progress & Quick Toolbar */}
+          <section className="pm-card grocery-progress-card">
+            <div className="grocery-progress-top">
+              <div className="grocery-progress-numbers">
+                <span className="grocery-big-count tabular-nums" id="stats-checked-items-count">
+                  {groceryStats.checkedItems} / {groceryStats.totalItems}
+                </span>
+                <span className="grocery-progress-pct tabular-nums">
+                  {groceryStats.progressPercent}% complété
+                </span>
               </div>
 
-              <ul className="grocery-items-grid">
-                {dept.items.map((item) => {
-                  return (
-                    <li
-                      key={item.key}
-                      id={`grocery-item-${item.key}`}
-                      className={`grocery-item-row ${item.isChecked ? 'is-item-checked' : ''}`}
-                      onClick={() => onToggleItemCheck(item.key)}
-                      role="button"
-                      tabIndex={0}
-                    >
-                      <div className="item-checkbox-visual">
-                        {item.isChecked ? (
-                          <CheckSquare size={20} className="check-icon-active" />
-                        ) : (
-                          <Square size={20} className="check-icon-empty" />
-                        )}
-                      </div>
+              <div className="grocery-progress-right">
+                {groceryStats.checkedItems > 0 && (
+                  <button
+                    type="button"
+                    className="btn-text-muted"
+                    onClick={onResetAllChecks}
+                    title="Tout décocher"
+                  >
+                    <RotateCcw size={14} />
+                    <span>Réinit.</span>
+                  </button>
+                )}
 
-                      <div className="item-name-sources">
-                        <span className="item-display-name">{item.name}</span>
-                        {item.storeBadge ? (
-                          <span className="item-promo-store-tag">
-                            🏷️ Spécial {item.storeBadge} • {item.promoPrice} $
-                          </span>
-                        ) : item.recipeSources ? (
-                          <span className="item-source-recipes">
-                            {item.recipeSources.join(' + ')}
-                          </span>
-                        ) : null}
-                      </div>
-
-                      <div className="item-quantity-pill">
-                        <strong>{item.displayQuantity}</strong> {item.displayUnit}
-                      </div>
-
-                      {/* Action 1 : J'en ai déjà (Exclure de la liste d'achat) */}
-                      {!item.isCustom && (
-                        <button
-                          type="button"
-                          className="btn-exclude-ingredient"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (onToggleExcludeItem) onToggleExcludeItem(item.key);
-                          }}
-                          title="J'ai déjà cet ingrédient à la maison (retirer de la liste d'achats)"
-                          aria-label={`J'ai déjà ${item.name}`}
-                        >
-                          <Home size={14} />
-                          <span className="exclude-btn-text">J'en ai</span>
-                        </button>
-                      )}
-
-                      {/* Action 2 : Supprimer un article personnalisé */}
-                      {item.isCustom && (
-                        <button
-                          type="button"
-                          className="btn-delete-custom-item"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onRemoveCustomItem(item.id);
-                          }}
-                          title="Supprimer cet article personnalisé"
-                          aria-label={`Supprimer ${item.name}`}
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+                {groceryStats.progressPercent === 100 && groceryStats.totalItems > 0 && (
+                  <button
+                    type="button"
+                    className="btn-pill-emerald"
+                    onClick={handleTriggerConfetti}
+                  >
+                    <Sparkles size={14} />
+                    <span>Terminé !</span>
+                  </button>
+                )}
+              </div>
             </div>
-          );
-        })}
-      </div>
 
-      {/* Section des Articles en Réserve (Exclus) */}
-      {excludedItems.length > 0 && (
-        <div className="excluded-items-section">
-          <div 
-            className="excluded-section-header" 
-            onClick={() => setShowExcludedSection(!showExcludedSection)}
-            role="button"
-            tabIndex={0}
-          >
-            <div className="excluded-title-left">
-              <Home size={18} className="text-slate-500" />
-              <h3 className="excluded-heading">
-                En réserve à la maison ({excludedItems.length} article{excludedItems.length > 1 ? 's' : ''} exclu{excludedItems.length > 1 ? 's' : ''})
-              </h3>
+            <div className="slim-progress-track">
+              <div
+                className={`slim-progress-fill ${groceryStats.progressPercent === 100 ? 'is-complete' : ''}`}
+                style={{ width: `${groceryStats.progressPercent}%` }}
+              />
             </div>
-            <div className="excluded-toggle-arrow">
-              <span className="excluded-hint-text">
-                {showExcludedSection ? 'Masquer' : 'Afficher'}
-              </span>
-              {showExcludedSection ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-            </div>
-          </div>
 
-          {showExcludedSection && (
-            <div className="excluded-items-body animate-fade-in">
-              <p className="excluded-description-hint">
-                Ces ingrédients sont dans vos recettes mais ont été exclus de vos achats car vous les avez déjà chez vous :
-              </p>
-              <ul className="excluded-items-list">
-                {excludedItems.map(item => (
-                  <li key={item.key} className="excluded-item-row">
-                    <div className="excluded-item-info">
-                      <span className="excluded-item-name">{item.name}</span>
-                      <span className="excluded-item-qty">({item.displayQuantity} {item.displayUnit})</span>
-                      {item.recipeSources && (
-                        <span className="excluded-item-recipe">
-                          • {item.recipeSources.join(', ')}
-                        </span>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      className="btn-reinclude-item"
-                      onClick={() => onToggleExcludeItem && onToggleExcludeItem(item.key)}
-                      title="Réintégrer cet article dans la liste d'épicerie à acheter"
-                    >
-                      <Undo2 size={14} />
-                      <span>Réintégrer</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Modal Ajout Article Personnalisé */}
-      {showAddModal && (
-        <div className="modal-backdrop" onClick={() => setShowAddModal(false)} role="dialog">
-          <div className="modal-custom-item-card animate-pop-in" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3>Ajouter un article à l'épicerie</h3>
+            {/* Compact Action Pills */}
+            <div className="grocery-toolbar-compact">
               <button
                 type="button"
-                className="modal-close-btn"
-                onClick={() => setShowAddModal(false)}
+                className="btn-pill-accent"
+                onClick={() => setShowAddModal(true)}
+                id="btn-open-add-custom-item"
               >
-                ×
+                <Plus size={15} />
+                <span>Article</span>
+              </button>
+
+              <button
+                type="button"
+                className={`btn-secondary-dark btn-compact ${shareCopied ? 'is-success-outline' : ''}`}
+                onClick={handleShare}
+                id="btn-share-grocery-list"
+              >
+                {shareCopied ? <Check size={15} /> : <Share2 size={15} />}
+                <span>{shareCopied ? 'Copié' : 'Partager'}</span>
+              </button>
+
+              <button
+                type="button"
+                className={`btn-secondary-dark btn-compact ${copied ? 'is-success-outline' : ''}`}
+                onClick={handleCopyList}
+                id="btn-copy-grocery-list"
+              >
+                {copied ? <Check size={15} /> : <Copy size={15} />}
+                <span>{copied ? 'Copié' : 'Copier'}</span>
+              </button>
+
+              <button
+                type="button"
+                className="btn-icon-surface"
+                onClick={handlePrint}
+                id="btn-print-grocery-list"
+                title="Imprimer"
+                aria-label="Imprimer la liste"
+              >
+                <Printer size={16} />
+              </button>
+            </div>
+          </section>
+
+          {/* Department Cards */}
+          {groceryStats.totalItems === 0 ? (
+            <div className="pm-card empty-state-card">
+              <ShoppingCart size={36} className="text-muted" />
+              <h3 className="empty-state-heading">Aucun article dans votre liste</h3>
+              <p className="empty-state-sub">
+                Ajoutez des recettes à votre menu ou créez un article personnalisé.
+              </p>
+              <button
+                type="button"
+                className="btn-accent-primary"
+                onClick={() => setShowAddModal(true)}
+              >
+                <Plus size={16} />
+                <span>Ajouter un article</span>
+              </button>
+            </div>
+          ) : (
+            <div className="grocery-departments-grid">
+              {Object.keys(GROCERY_DEPARTMENTS).map((deptKey) => {
+                const dept = groceryDepartments[deptKey];
+                if (!dept || dept.items.length === 0) return null;
+
+                const checkedInDept = dept.items.filter((i) => i.isChecked).length;
+                const allDeptChecked = checkedInDept === dept.items.length;
+
+                return (
+                  <section
+                    key={dept.id}
+                    className={`pm-card dept-card-dark ${allDeptChecked ? 'is-dept-done' : ''}`}
+                    id={`dept-section-${dept.id}`}
+                  >
+                    <div className="dept-card-header">
+                      <div className="dept-title-group">
+                        <span className="dept-emoji">{dept.icon}</span>
+                        <h3 className="dept-heading">{dept.name}</h3>
+                        <span className="dept-count-pill tabular-nums">
+                          {checkedInDept}/{dept.items.length}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="btn-check-all-dept"
+                        onClick={() => onToggleAllDept(dept.id, !allDeptChecked)}
+                      >
+                        {allDeptChecked ? 'Décocher' : 'Tout cocher'}
+                      </button>
+                    </div>
+
+                    <ul className="grocery-rows-list">
+                      {dept.items.map((item) => (
+                        <li
+                          key={item.key}
+                          id={`grocery-item-${item.key}`}
+                          className={`grocery-touch-row ${item.isChecked ? 'is-checked' : ''}`}
+                          onClick={() => onToggleItemCheck(item.key)}
+                          role="button"
+                          tabIndex={0}
+                        >
+                          <div className="grocery-check-box">
+                            {item.isChecked ? (
+                              <CheckSquare size={22} className="text-emerald" />
+                            ) : (
+                              <Square size={22} className="text-muted" />
+                            )}
+                          </div>
+
+                          <div className="grocery-row-text">
+                            <span className="grocery-item-name">{item.name}</span>
+                            {item.storeBadge ? (
+                              <span className="grocery-item-sub text-violet">
+                                🏷️ {item.storeBadge}
+                              </span>
+                            ) : item.recipeSources ? (
+                              <span className="grocery-item-sub">
+                                {item.recipeSources.join(' • ')}
+                              </span>
+                            ) : null}
+                          </div>
+
+                          <span className="grocery-qty-badge tabular-nums">
+                            {item.displayQuantity} {item.displayUnit}
+                          </span>
+
+                          {!item.isCustom ? (
+                            <button
+                              type="button"
+                              className="btn-exclude-pill"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (onToggleExcludeItem) onToggleExcludeItem(item.key);
+                              }}
+                              title="J'ai déjà cet ingrédient à la maison"
+                              aria-label={`J'ai déjà ${item.name}`}
+                            >
+                              <Home size={15} />
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className="btn-exclude-pill is-danger-hover"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onRemoveCustomItem(item.id);
+                              }}
+                              title="Supprimer cet article"
+                              aria-label={`Supprimer ${item.name}`}
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Collapsible Excluded Items (Already at Home) */}
+          {excludedItems.length > 0 && (
+            <section className="pm-card collapsible-card">
+              <button
+                type="button"
+                className="collapsible-trigger"
+                onClick={() => setShowExcludedSection((prev) => !prev)}
+              >
+                <div className="collapsible-title-left">
+                  <Home size={17} className="text-muted" />
+                  <span>En réserve à la maison ({excludedItems.length})</span>
+                </div>
+                {showExcludedSection ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+              </button>
+
+              {showExcludedSection && (
+                <ul className="excluded-compact-list animate-fade-in">
+                  {excludedItems.map((item) => (
+                    <li key={item.key} className="excluded-compact-row">
+                      <div className="excluded-compact-info">
+                        <span>{item.name}</span>
+                        <span className="text-muted tabular-nums">
+                          {item.displayQuantity} {item.displayUnit}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn-mini-reinclude"
+                        onClick={() => onToggleExcludeItem && onToggleExcludeItem(item.key)}
+                      >
+                        <Undo2 size={14} />
+                        <span>Remettre</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+        </>
+      )}
+
+      {/* Modal / Bottom Sheet: Add Custom Grocery Item */}
+      {showAddModal && (
+        <div className="sheet-backdrop" onClick={() => setShowAddModal(false)} role="dialog" aria-modal="true">
+          <div className="sheet-panel sheet-panel-sm animate-pop-in" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-drag-handle" />
+            <div className="sheet-header">
+              <h3 className="sheet-title">Ajouter un article</h3>
+              <button
+                type="button"
+                className="btn-sheet-close"
+                onClick={() => setShowAddModal(false)}
+                aria-label="Fermer"
+              >
+                <X size={20} />
               </button>
             </div>
 
-            <form onSubmit={handleAddItemSubmit} className="custom-item-form">
+            <form onSubmit={handleAddItemSubmit} className="dark-form-stack">
               <div className="form-group">
-                <label htmlFor="custom-item-name">Nom de l'article :</label>
+                <label htmlFor="custom-item-name">Nom de l'article</label>
                 <input
                   id="custom-item-name"
                   type="text"
-                  placeholder="Ex: Lait 2%, Pommes Gala, Café..."
+                  placeholder="Ex: Lait 2%, Pommes, Café..."
                   value={newItemName}
                   onChange={(e) => setNewItemName(e.target.value)}
                   autoFocus
@@ -428,7 +424,7 @@ export default function Step3GroceryList({
 
               <div className="form-row-2cols">
                 <div className="form-group">
-                  <label htmlFor="custom-item-qty">Quantité :</label>
+                  <label htmlFor="custom-item-qty">Quantité</label>
                   <input
                     id="custom-item-qty"
                     type="number"
@@ -437,12 +433,12 @@ export default function Step3GroceryList({
                     value={newItemQty}
                     onChange={(e) => setNewItemQty(e.target.value)}
                     required
-                    className="form-control"
+                    className="form-control tabular-nums"
                   />
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="custom-item-unit">Unité :</label>
+                  <label htmlFor="custom-item-unit">Unité</label>
                   <select
                     id="custom-item-unit"
                     value={newItemUnit}
@@ -463,7 +459,7 @@ export default function Step3GroceryList({
               </div>
 
               <div className="form-group">
-                <label htmlFor="custom-item-dept">Rayon d'épicerie :</label>
+                <label htmlFor="custom-item-dept">Rayon</label>
                 <select
                   id="custom-item-dept"
                   value={newItemDept}
@@ -473,61 +469,32 @@ export default function Step3GroceryList({
                   <option value="fruits_legumes">🥦 Fruits & Légumes</option>
                   <option value="viandes">🥩 Viandes & Poissons</option>
                   <option value="produits_laitiers">🧀 Produits Laitiers & Frais</option>
-                  <option value="non_perissable">🥫 Garde-manger & Non Périssable</option>
+                  <option value="non_perissable">🥫 Garde-manger</option>
                   <option value="surgeles">🧊 Surgelés</option>
                 </select>
               </div>
 
-              <div className="modal-actions-footer">
+              <div className="sheet-footer-actions">
                 <button
                   type="button"
-                  className="btn-modal-back"
+                  className="btn-secondary-dark"
                   onClick={() => setShowAddModal(false)}
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
-                  className="btn-primary-glow"
+                  className="btn-accent-primary"
                   id="btn-submit-custom-item"
                 >
                   <Plus size={16} />
-                  <span>Ajouter à la liste</span>
+                  <span>Ajouter</span>
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
-
-      {/* Floating Bottom Dock */}
-      <div className="grocery-floating-dock">
-        <div className="dock-left-progress">
-          <Layers size={18} className="dock-icon" />
-          <span className="dock-progress-text">
-            <strong>{groceryStats.checkedItems}</strong> sur <strong>{groceryStats.totalItems}</strong> articles cochés
-          </span>
-        </div>
-
-        <div className="dock-right-actions">
-          <button
-            type="button"
-            className="btn-dock-back"
-            onClick={onGoToStep2}
-          >
-            ← Retour au Menu
-          </button>
-          <button
-            type="button"
-            className="btn-dock-next"
-            onClick={onNextStep}
-            id="btn-goto-step4-dock"
-          >
-            <span>Commander en ligne</span>
-            <ArrowRight size={18} />
-          </button>
-        </div>
-      </div>
     </div>
   );
 }
