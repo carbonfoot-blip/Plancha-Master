@@ -1,4 +1,4 @@
-const CACHE_NAME = 'plancha-master-v2.5';
+const CACHE_NAME = 'plancha-master-v3.0';
 const STATIC_ASSETS = [
   './manifest.webmanifest',
   './pwa-icon.svg',

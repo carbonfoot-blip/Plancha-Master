@@ -2717,6 +2717,17 @@
   gap: 0.9rem;
 }
 
+.dark-form-stack > *,
+.auth-modal-body > *,
+.cloud-modal-body > *,
+.pwa-modal-body > *,
+.release-notes-body > *,
+.subscription-modal-body > *,
+.recipe-editor-form > *,
+.sheet-scroll-body > * {
+  flex-shrink: 0;
+}
+
 .form-group {
   display: flex;
   flex-direction: column;
@@ -3312,6 +3323,7 @@
   border: 1px solid var(--border-accent);
   border-radius: var(--radius-md);
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .importer-collapse-head {
@@ -3321,6 +3333,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  background: rgba(249, 115, 22, 0.1);
   color: var(--text-primary);
   font-weight: 700;
   font-size: 0.9rem;
