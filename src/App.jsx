@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import confetti from 'canvas-confetti';
 import { RECIPES_DATA } from './data/recipes';
+import { WEEKLY_DEALS_DATA } from './data/weeklyDeals';
 import {
   loadRecipesFromDb,
   saveRecipeToDb,
@@ -8,13 +9,18 @@ import {
   resetAllRecipesToDefaults
 } from './services/dbService';
 import { buildGroceryList, getGroceryStats } from './utils/groceryEngine';
-import { decodeShareState, shareMenuAndGrocery, decodeFavoritesShare, shareFavorites } from './utils/shareUtils';
+import {
+  decodeShareState,
+  shareMenuAndGrocery,
+  decodeFavoritesShare,
+  shareFavorites
+} from './utils/shareUtils';
 import Navbar from './components/Navbar';
 import Step1Selection from './components/Step1Selection';
 import StepRabaisSemaine from './components/StepRabaisSemaine';
 import Step2WeeklyMenu from './components/Step2WeeklyMenu';
 import Step3GroceryList from './components/Step3GroceryList';
-import Step4OnlineStores from './components/Step4OnlineStores';
+import AccountView from './components/AccountView';
 import RecipeDetailModal from './components/RecipeDetailModal';
 import RecipeEditorModal from './components/RecipeEditorModal';
 import CloudConfigModal from './components/CloudConfigModal';
@@ -38,13 +44,13 @@ const LOCAL_STORAGE_KEY_LAST_SEEN_RELEASE = 'plancha_last_seen_release_id';
 const LOCAL_STORAGE_KEY_DISMISSED_BROADCAST = 'plancha_dismissed_broadcast_id';
 
 export default function App() {
-  const [activeStep, setActiveStep] = useState(1);
+  // 5-tab navigation: 'recipes' | 'menu' | 'grocery' | 'deals' | 'account'
+  const [activeTab, setActiveTab] = useState('recipes');
+  const [grocerySubTab, setGrocerySubTab] = useState('list'); // 'list' | 'online'
 
   const [recipes, setRecipes] = useState(RECIPES_DATA);
   const [isCloudActive, setIsCloudActive] = useState(false);
-  const [isLoadingDb, setIsLoadingDb] = useState(true);
 
-  // Recettes favorites
   const [favoriteRecipeIds, setFavoriteRecipeIds] = useState(() => {
     try {
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY_FAVORITES);
@@ -55,18 +61,14 @@ export default function App() {
     return ['rec-01', 'rec-04'];
   });
 
-  // Release notes (publiées dans les 5 derniers jours)
-  const activeReleaseNotes = useMemo(() => {
-    return getActiveReleaseNotes(7);
-  }, []);
-
+  const activeReleaseNotes = useMemo(() => getActiveReleaseNotes(7), []);
   const [showReleaseNotesModal, setShowReleaseNotesModal] = useState(false);
   const [incomingFavsMessage, setIncomingFavsMessage] = useState('');
 
   const [lastSeenReleaseId, setLastSeenReleaseId] = useState(() => {
     try {
       return localStorage.getItem(LOCAL_STORAGE_KEY_LAST_SEEN_RELEASE) || '';
-    } catch (e) {
+    } catch {
       return '';
     }
   });
@@ -74,7 +76,7 @@ export default function App() {
   const [dismissedBroadcastId, setDismissedBroadcastId] = useState(() => {
     try {
       return localStorage.getItem(LOCAL_STORAGE_KEY_DISMISSED_BROADCAST) || '';
-    } catch (e) {
+    } catch {
       return '';
     }
   });
@@ -94,7 +96,7 @@ export default function App() {
       try {
         localStorage.setItem(LOCAL_STORAGE_KEY_LAST_SEEN_RELEASE, latestReleaseId);
         localStorage.setItem(LOCAL_STORAGE_KEY_DISMISSED_BROADCAST, latestReleaseId);
-      } catch (e) {}
+      } catch {}
     }
   };
 
@@ -103,7 +105,7 @@ export default function App() {
       setDismissedBroadcastId(latestReleaseId);
       try {
         localStorage.setItem(LOCAL_STORAGE_KEY_DISMISSED_BROADCAST, latestReleaseId);
-      } catch (e) {}
+      } catch {}
     }
   };
 
@@ -117,10 +119,11 @@ export default function App() {
       const stored = getStoredUser();
       if (stored?.role === 'admin') return true;
       return localStorage.getItem(LOCAL_STORAGE_KEY_IS_ADMIN) === 'true';
-    } catch (_e) {
+    } catch {
       return false;
     }
   });
+
   const [showAdminAuthModal, setShowAdminAuthModal] = useState(false);
   const [showCloudConfigModal, setShowCloudConfigModal] = useState(false);
   const [showPwaModal, setShowPwaModal] = useState(false);
@@ -181,7 +184,6 @@ export default function App() {
   });
 
   const fetchRecipes = async () => {
-    setIsLoadingDb(true);
     try {
       const res = await loadRecipesFromDb();
       if (res && Array.isArray(res.recipes) && res.recipes.length > 0) {
@@ -193,8 +195,6 @@ export default function App() {
     } catch (err) {
       console.error('Erreur lors du chargement des recettes:', err);
       setRecipes(RECIPES_DATA);
-    } finally {
-      setIsLoadingDb(false);
     }
   };
 
@@ -212,13 +212,8 @@ export default function App() {
         if (shared.customItems) setCustomItems(shared.customItems);
         if (shared.excludedKeys) setExcludedIngredientKeys(shared.excludedKeys);
 
-        setActiveStep(2);
-
-        confetti({
-          particleCount: 70,
-          spread: 70,
-          origin: { y: 0.4 }
-        });
+        setActiveTab('menu');
+        confetti({ particleCount: 70, spread: 70, origin: { y: 0.4 } });
       }
     } else if (raw && raw.includes('favs=')) {
       const importedFavs = decodeFavoritesShare(raw);
@@ -227,19 +222,15 @@ export default function App() {
           const merged = Array.from(new Set([...prev, ...importedFavs]));
           try {
             localStorage.setItem(LOCAL_STORAGE_KEY_FAVORITES, JSON.stringify(merged));
-          } catch (e) {}
+          } catch {}
           return merged;
         });
 
-        setActiveStep(1);
-        setIncomingFavsMessage(`🎉 ${importedFavs.length} recettes coup de cœur ont été importées et enregistrées dans vos favoris !`);
-
-        confetti({
-          particleCount: 85,
-          spread: 80,
-          origin: { y: 0.5 }
-        });
-
+        setActiveTab('recipes');
+        setIncomingFavsMessage(
+          `🎉 ${importedFavs.length} recettes coups de cœur ont été importées dans vos favoris !`
+        );
+        confetti({ particleCount: 85, spread: 80, origin: { y: 0.5 } });
         setTimeout(() => setIncomingFavsMessage(''), 7000);
       }
     }
@@ -250,7 +241,6 @@ export default function App() {
       e.preventDefault();
       setDeferredPwaPrompt(e);
     };
-
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
   }, []);
@@ -269,19 +259,15 @@ export default function App() {
     setIsAdmin(true);
     try {
       localStorage.setItem(LOCAL_STORAGE_KEY_IS_ADMIN, 'true');
-    } catch (_e) {}
-    confetti({
-      particleCount: 40,
-      spread: 60,
-      origin: { y: 0.2 }
-    });
+    } catch {}
+    confetti({ particleCount: 40, spread: 60, origin: { y: 0.2 } });
   };
 
   const handleLockAdmin = () => {
     setIsAdmin(false);
     try {
       localStorage.setItem(LOCAL_STORAGE_KEY_IS_ADMIN, 'false');
-    } catch (_e) {}
+    } catch {}
   };
 
   const handleAuthSuccess = (loggedUser) => {
@@ -290,7 +276,7 @@ export default function App() {
       setIsAdmin(true);
       try {
         localStorage.setItem(LOCAL_STORAGE_KEY_IS_ADMIN, 'true');
-      } catch (_e) {}
+      } catch {}
     }
   };
 
@@ -300,7 +286,7 @@ export default function App() {
     setIsAdmin(false);
     try {
       localStorage.setItem(LOCAL_STORAGE_KEY_IS_ADMIN, 'false');
-    } catch (_e) {}
+    } catch {}
   };
 
   const handleUpgradePlan = (planType) => {
@@ -335,52 +321,54 @@ export default function App() {
   const handleToggleFavorite = (recipeId) => {
     setFavoriteRecipeIds((prev) => {
       const isFav = prev.includes(recipeId);
-      const next = isFav ? prev.filter(id => id !== recipeId) : [...prev, recipeId];
+      const next = isFav ? prev.filter((id) => id !== recipeId) : [...prev, recipeId];
       if (!isFav) {
-        confetti({
-          particleCount: 30,
-          spread: 50,
-          origin: { y: 0.7 }
-        });
+        confetti({ particleCount: 25, spread: 45, origin: { y: 0.7 } });
       }
       return next;
     });
   };
 
   const selectedRecipes = useMemo(() => {
-    return selectedRecipeIds
-      .map(id => recipes.find(r => r.id === id))
-      .filter(Boolean);
+    return selectedRecipeIds.map((id) => recipes.find((r) => r.id === id)).filter(Boolean);
   }, [selectedRecipeIds, recipes]);
 
   const groceryDepartments = useMemo(() => {
     return buildGroceryList(selectedRecipes, portions, customItems, checkedState, excludedIngredientKeys);
   }, [selectedRecipes, portions, customItems, checkedState, excludedIngredientKeys]);
 
-  const groceryStats = useMemo(() => {
-    return getGroceryStats(groceryDepartments);
-  }, [groceryDepartments]);
+  const groceryStats = useMemo(() => getGroceryStats(groceryDepartments), [groceryDepartments]);
 
-  const handleToggleRecipe = (recipe) => {
+  const handleToggleRecipe = (recipeOrId) => {
+    const targetId = typeof recipeOrId === 'string' ? recipeOrId : recipeOrId?.id;
+    if (!targetId) return;
+
     setSelectedRecipeIds((prev) => {
-      if (prev.includes(recipe.id)) {
-        return prev.filter(id => id !== recipe.id);
-      } else {
-        const next = [...prev, recipe.id];
-        if (next.length === 5) {
-          confetti({
-            particleCount: 50,
-            spread: 60,
-            origin: { y: 0.7 }
-          });
-        }
-        return next;
+      if (prev.includes(targetId)) {
+        return prev.filter((id) => id !== targetId);
       }
+      const next = [...prev, targetId];
+      if (next.length === 5) {
+        confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
+      }
+      return next;
     });
   };
 
   const handleRemoveRecipe = (recipeId) => {
-    setSelectedRecipeIds(prev => prev.filter(id => id !== recipeId));
+    setSelectedRecipeIds((prev) => prev.filter((id) => id !== recipeId));
+  };
+
+  const handleReorderRecipe = (index, direction) => {
+    const targetIndex = index + direction;
+    setSelectedRecipeIds((prev) => {
+      if (targetIndex < 0 || targetIndex >= prev.length) return prev;
+      const updated = [...prev];
+      const temp = updated[index];
+      updated[index] = updated[targetIndex];
+      updated[targetIndex] = temp;
+      return updated;
+    });
   };
 
   const handleResetMenu = () => {
@@ -392,14 +380,9 @@ export default function App() {
 
   const handleSelectRandom5 = () => {
     const shuffled = [...recipes].sort(() => 0.5 - Math.random());
-    const random5 = shuffled.slice(0, 5).map(r => r.id);
+    const random5 = shuffled.slice(0, 5).map((r) => r.id);
     setSelectedRecipeIds(random5);
-
-    confetti({
-      particleCount: 75,
-      spread: 80,
-      origin: { y: 0.5 }
-    });
+    confetti({ particleCount: 70, spread: 75, origin: { y: 0.5 } });
   };
 
   const handleSaveRecipe = async (recipeData) => {
@@ -408,16 +391,10 @@ export default function App() {
       setRecipes(res.allRecipes);
       setRecipeToEdit(null);
       setIsCreatingNew(false);
-
       if (activeModalRecipe && activeModalRecipe.id === recipeData.id) {
         setActiveModalRecipe(res.recipe);
       }
-
-      confetti({
-        particleCount: 45,
-        spread: 60,
-        origin: { y: 0.6 }
-      });
+      confetti({ particleCount: 45, spread: 60, origin: { y: 0.6 } });
     } else {
       alert('Erreur lors de la sauvegarde : ' + res.error);
     }
@@ -427,7 +404,7 @@ export default function App() {
     const res = await deleteRecipeFromDb(recipeId);
     if (res.success) {
       setRecipes(res.allRecipes);
-      setSelectedRecipeIds(prev => prev.filter(id => id !== recipeId));
+      setSelectedRecipeIds((prev) => prev.filter((id) => id !== recipeId));
       setRecipeToEdit(null);
       if (activeModalRecipe && activeModalRecipe.id === recipeId) {
         setActiveModalRecipe(null);
@@ -438,16 +415,20 @@ export default function App() {
   };
 
   const handleResetDefaults = async () => {
-    if (window.confirm('Voulez-vous synchroniser et restaurer l\'intégralité des 50 recettes du catalogue officiel dans la base de données ?')) {
+    if (
+      window.confirm(
+        "Voulez-vous synchroniser et restaurer l'intégralité des 50 recettes du catalogue officiel dans la base de données ?"
+      )
+    ) {
       const reset = await resetAllRecipesToDefaults();
       setRecipes(reset);
-      setShowCloudModal(false);
-      alert('Les 50 recettes du catalogue ont été synchronisées et restaurées dans la base de données Cloud avec succès.');
+      setShowCloudConfigModal(false);
+      alert('Les 50 recettes du catalogue ont été synchronisées et restaurées avec succès.');
     }
   };
 
   const handleToggleItemCheck = (itemKey) => {
-    setCheckedState(prev => ({
+    setCheckedState((prev) => ({
       ...prev,
       [itemKey]: !prev[itemKey]
     }));
@@ -456,10 +437,9 @@ export default function App() {
   const handleToggleAllDept = (deptId, targetChecked) => {
     const dept = groceryDepartments[deptId];
     if (!dept) return;
-
-    setCheckedState(prev => {
+    setCheckedState((prev) => {
       const next = { ...prev };
-      dept.items.forEach(item => {
+      dept.items.forEach((item) => {
         next[item.key] = targetChecked;
       });
       return next;
@@ -467,7 +447,7 @@ export default function App() {
   };
 
   const handleAddCustomItem = (newItem) => {
-    setCustomItems(prev => [...prev, newItem]);
+    setCustomItems((prev) => [...prev, newItem]);
   };
 
   const handleAddDealToGrocery = (deal) => {
@@ -477,38 +457,36 @@ export default function App() {
       quantity: 1,
       unit: deal.unit?.includes('/') ? deal.unit.split('/')[0].trim() : 'unité',
       department: deal.department || 'non_perissable',
-      storeBadge: `${deal.storeName} (${deal.promoPrice} $) me`,
+      storeBadge: `${deal.storeName} (${deal.promoPrice} $)`,
       promoPrice: deal.promoPrice,
       isDeal: true
     };
-    setCustomItems(prev => [...prev, newItem]);
+    setCustomItems((prev) => [...prev, newItem]);
   };
 
   const handleRemoveCustomItem = (itemId) => {
-    setCustomItems(prev => prev.filter(item => item.id !== itemId));
+    setCustomItems((prev) => prev.filter((item) => item.id !== itemId));
   };
 
   const isPremiumUser = Boolean(isAdmin || user?.plan === 'premium');
 
-  const goToStep = (stepNumber) => {
-    if (stepNumber >= 2 && !isPremiumUser) {
+  const handleSelectTab = (tabId) => {
+    if ((tabId === 'menu' || tabId === 'grocery') && !isPremiumUser) {
       setShowSubscriptionModal(true);
       return;
     }
-    setActiveStep(stepNumber);
+    setActiveTab(tabId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <div className="app-layout">
+    <div className="app-shell">
       {incomingFavsMessage && (
-        <div className="toast-favs-imported animate-slide-down" id="toast-shared-favs">
-          <div className="toast-favs-content">
-            <span className="toast-favs-text">{incomingFavsMessage}</span>
-          </div>
+        <div className="dark-floating-toast animate-fade-in" id="toast-shared-favs">
+          <span>{incomingFavsMessage}</span>
           <button
             type="button"
-            className="toast-favs-close"
+            className="toast-close-x"
             onClick={() => setIncomingFavsMessage('')}
             aria-label="Fermer"
           >
@@ -518,128 +496,134 @@ export default function App() {
       )}
 
       <Navbar
-        activeStep={activeStep}
-        setActiveStep={goToStep}
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
         selectedCount={selectedRecipeIds.length}
+        groceryStats={groceryStats}
+        dealsCount={WEEKLY_DEALS_DATA.length}
         portions={portions}
         setPortions={setPortions}
-        onResetMenu={handleResetMenu}
-        isCloudActive={isCloudActive}
         isAdmin={isAdmin}
-        onOpenAdminAuth={() => setShowAdminAuthModal(true)}
-        onLockAdmin={handleLockAdmin}
-        onOpenCloudConfig={() => setShowCloudConfigModal(true)}
+        user={user}
         onOpenNewRecipe={() => setIsCreatingNew(true)}
-        onOpenPwaModal={() => setShowPwaModal(true)}
+        onOpenSubscription={() => setShowSubscriptionModal(true)}
         onOpenReleaseNotes={handleOpenReleaseNotes}
         hasUnreadReleaseNotes={hasUnreadReleaseNotes}
         activeReleaseNotes={activeReleaseNotes}
         showBroadcastBanner={showBroadcastBanner}
         onDismissBroadcast={handleDismissBroadcast}
-        user={user}
-        onOpenAuth={(view) => {
-          setAuthModalInitialView(view || 'login');
-          setShowAuthModal(true);
-        }}
-        onOpenSubscription={() => setShowSubscriptionModal(true)}
-        onLogout={handleLogout}
       />
 
-      <main className="main-content-area">
-        {activeStep === 0 && (
-          <StepRabaisSemaine
-            recipes={recipes}
-            selectedRecipeIds={selectedRecipeIds}
-            onToggleSelectRecipe={handleToggleRecipe}
-            onAddDealToGrocery={handleAddDealToGrocery}
-            onOpenRecipeDetail={(r) => setActiveModalRecipe(r)}
-            onGoToStep={goToStep}
-          />
-        )}
+      <main className="app-main-shell">
+        <div className="app-content-container">
+          {activeTab === 'recipes' && (
+            <Step1Selection
+              recipes={recipes}
+              selectedRecipes={selectedRecipes}
+              favoriteRecipeIds={favoriteRecipeIds}
+              onToggleFavorite={handleToggleFavorite}
+              onShareFavorites={shareFavorites}
+              onToggleRecipe={handleToggleRecipe}
+              onSelectRandom5={handleSelectRandom5}
+              onResetMenu={handleResetMenu}
+              onViewRecipe={(r) => setActiveModalRecipe(r)}
+              onEditRecipe={(r) => setRecipeToEdit(r)}
+              isAdmin={isAdmin}
+              onNextStep={() => handleSelectTab('menu')}
+            />
+          )}
 
-        {activeStep === 1 && (
-          <Step1Selection
-            recipes={recipes}
-            selectedRecipes={selectedRecipes}
-            favoriteRecipeIds={favoriteRecipeIds}
-            onToggleFavorite={handleToggleFavorite}
-            onShareFavorites={shareFavorites}
-            onToggleRecipe={handleToggleRecipe}
-            onSelectRandom5={handleSelectRandom5}
-            onResetMenu={handleResetMenu}
-            onViewRecipe={(r) => setActiveModalRecipe(r)}
-            onOpenNewRecipe={() => setIsCreatingNew(true)}
-            onEditRecipe={(r) => setRecipeToEdit(r)}
-            isAdmin={isAdmin}
-            onNextStep={() => goToStep(2)}
-            onGoToDeals={() => goToStep(0)}
-          />
-        )}
+          {activeTab === 'menu' && (
+            <Step2WeeklyMenu
+              selectedRecipes={selectedRecipes}
+              portions={portions}
+              favoriteRecipeIds={favoriteRecipeIds}
+              onToggleFavorite={handleToggleFavorite}
+              onRemoveRecipe={handleRemoveRecipe}
+              onReorderRecipe={handleReorderRecipe}
+              onResetMenu={handleResetMenu}
+              onViewRecipe={(r) => setActiveModalRecipe(r)}
+              onGoToStep1={() => handleSelectTab('recipes')}
+              onNextStep={() => handleSelectTab('grocery')}
+              onShareMenu={() =>
+                shareMenuAndGrocery({
+                  selectedRecipeIds,
+                  portions,
+                  customItems,
+                  excludedKeys: excludedIngredientKeys
+                })
+              }
+            />
+          )}
 
-        {activeStep === 2 && (
-          <Step2WeeklyMenu
-            selectedRecipes={selectedRecipes}
-            portions={portions}
-            setPortions={setPortions}
-            favoriteRecipeIds={favoriteRecipeIds}
-            onToggleFavorite={handleToggleFavorite}
-            onRemoveRecipe={handleRemoveRecipe}
-            onResetMenu={handleResetMenu}
-            onViewRecipe={(r) => setActiveModalRecipe(r)}
-            onGoToStep1={() => goToStep(1)}
-            onNextStep={() => goToStep(3)}
-            onShareMenu={() => shareMenuAndGrocery({
-              selectedRecipeIds,
-              portions,
-              customItems,
-              excludedKeys: excludedIngredientKeys
-            })}
-          />
-        )}
+          {activeTab === 'grocery' && (
+            <Step3GroceryList
+              groceryDepartments={groceryDepartments}
+              groceryStats={groceryStats}
+              onToggleItemCheck={handleToggleItemCheck}
+              onToggleAllDept={handleToggleAllDept}
+              onResetAllChecks={() => setCheckedState({})}
+              onAddCustomItem={handleAddCustomItem}
+              onRemoveCustomItem={handleRemoveCustomItem}
+              onToggleExcludeItem={(itemKey) => {
+                setExcludedIngredientKeys((prev) =>
+                  prev.includes(itemKey) ? prev.filter((k) => k !== itemKey) : [...prev, itemKey]
+                );
+              }}
+              onShareMenu={() =>
+                shareMenuAndGrocery({
+                  selectedRecipeIds,
+                  portions,
+                  customItems,
+                  excludedKeys: excludedIngredientKeys
+                })
+              }
+              portions={portions}
+              selectedRecipes={selectedRecipes}
+              subTab={grocerySubTab}
+              onChangeSubTab={setGrocerySubTab}
+            />
+          )}
 
-        {activeStep === 3 && (
-          <Step3GroceryList
-            groceryDepartments={groceryDepartments}
-            groceryStats={groceryStats}
-            checkedState={checkedState}
-            onToggleItemCheck={handleToggleItemCheck}
-            onToggleAllDept={handleToggleAllDept}
-            onResetAllChecks={() => setCheckedState({})}
-            customItems={customItems}
-            onAddCustomItem={handleAddCustomItem}
-            onRemoveCustomItem={handleRemoveCustomItem}
-            onToggleExcludeItem={(itemKey) => {
-              setExcludedIngredientKeys(prev => {
-                if (prev.includes(itemKey)) {
-                  return prev.filter(k => k !== itemKey);
-                } else {
-                  return [...prev, itemKey];
-                }
-              });
-            }}
-            onShareMenu={() => shareMenuAndGrocery({
-              selectedRecipeIds,
-              portions,
-              customItems,
-              excludedKeys: excludedIngredientKeys
-            })}
-            portions={portions}
-            selectedRecipes={selectedRecipes}
-            onGoToStep2={() => goToStep(2)}
-            onNextStep={() => goToStep(4)}
-          />
-        )}
+          {activeTab === 'deals' && (
+            <StepRabaisSemaine
+              recipes={recipes}
+              selectedRecipeIds={selectedRecipeIds}
+              onToggleSelectRecipe={handleToggleRecipe}
+              onAddDealToGrocery={handleAddDealToGrocery}
+              onOpenRecipeDetail={(r) => setActiveModalRecipe(r)}
+              onGoToMenu={() => handleSelectTab('menu')}
+            />
+          )}
 
-        {activeStep === 4 && (
-          <Step4OnlineStores
-            groceryDepartments={groceryDepartments}
-            portions={portions}
-            selectedRecipes={selectedRecipes}
-            onGoToStep3={() => goToStep(3)}
-          />
-        )}
+          {activeTab === 'account' && (
+            <AccountView
+              user={user}
+              isAdmin={isAdmin}
+              isCloudActive={isCloudActive}
+              portions={portions}
+              setPortions={setPortions}
+              selectedCount={selectedRecipeIds.length}
+              hasUnreadReleaseNotes={hasUnreadReleaseNotes}
+              onOpenAuth={(view) => {
+                setAuthModalInitialView(view || 'login');
+                setShowAuthModal(true);
+              }}
+              onLogout={handleLogout}
+              onOpenSubscription={() => setShowSubscriptionModal(true)}
+              onOpenPwaModal={() => setShowPwaModal(true)}
+              onOpenReleaseNotes={handleOpenReleaseNotes}
+              onOpenCloudConfig={() => setShowCloudConfigModal(true)}
+              onOpenAdminAuth={() => setShowAdminAuthModal(true)}
+              onLockAdmin={handleLockAdmin}
+              onOpenNewRecipe={() => setIsCreatingNew(true)}
+              onResetMenu={handleResetMenu}
+            />
+          )}
+        </div>
       </main>
 
+      {/* Modals & Bottom Sheets */}
       {activeModalRecipe && (
         <RecipeDetailModal
           recipe={activeModalRecipe}
@@ -715,59 +699,6 @@ export default function App() {
         }}
         onClose={() => setShowSubscriptionModal(false)}
       />
-
-      <footer className="site-footer">
-        <div className="footer-container">
-          <div className="footer-brand">
-            <strong>Plancha-Master</strong> — Planificateur de repas familiaux & épicerie hebdomadaire
-          </div>
-          <p className="footer-text">
-            Base de données Cloud partagée • Sécurisé par authentification & rôles • Forfaits 2.99$/mois ou 24.99$/an
-          </p>
-          <div className="footer-links-row">
-            {!user?.isLoggedIn ? (
-              <button
-                type="button"
-                className="footer-link-btn"
-                onClick={() => {
-                  setAuthModalInitialView('login');
-                  setShowAuthModal(true);
-                }}
-              >
-                👤 Connexion / S'inscrire
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="footer-link-btn"
-                onClick={handleLogout}
-              >
-                🚪 Déconnexion ({user.displayName || user.email})
-              </button>
-            )}
-
-            {user?.plan !== 'premium' && !isAdmin && (
-              <button
-                type="button"
-                className="footer-link-btn text-gold"
-                onClick={() => setShowSubscriptionModal(true)}
-              >
-                ⭐ Forfaits Premium (2.99$/mois ou 24.99$/an)
-              </button>
-            )}
-
-            {!isAdmin && (
-              <button
-                type="button"
-                className="footer-admin-link"
-                onClick={() => setShowAdminAuthModal(true)}
-              >
-                🔒 Espace Administrateur (PIN de secours)
-              </button>
-            )}
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
